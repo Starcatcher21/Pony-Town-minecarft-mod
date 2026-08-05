@@ -32,8 +32,8 @@ public class EyesLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int lightCoords, AvatarRenderState state, float yRot, float xRot) {
         int tint = ARGB.color(0xFF, Globals.DefaultPony().EyeColor);
         int tintPupil = ARGB.color(0xFF, Globals.DefaultPony().PupilColor);
-        int eyevariant = 0;
-        int pupilvariant = 0;
+        int eyevariant = Globals.DefaultPony().EyeVariant;
+        int pupilvariant = Globals.DefaultPony().PupilVariant;
         String uuid = null;
         if (state instanceof CustomRenderState customState) {
             uuid = customState.ponytown$getUuid();

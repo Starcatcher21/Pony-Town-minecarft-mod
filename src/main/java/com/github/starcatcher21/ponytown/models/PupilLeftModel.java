@@ -26,7 +26,7 @@ public class PupilLeftModel<S extends AvatarRenderState> extends EntityModel<S> 
                 PartPose.offset(-0F, 8.5F, -10.004F));
 
         hat.addOrReplaceChild("variant_0", CubeListBuilder.create()
-                        .texOffs(6, 25).addBox(3.12F, -13.5F, -3.996F, 0.0F, 5.0F, 7.0F, new CubeDeformation(0.0F)),
+                        .texOffs(6, 25).addBox(3.3F, -13.5F, -3.996F, 0.0F, 5.0F, 7.0F, new CubeDeformation(0.0F)),
                 PartPose.ZERO);
 
         return LayerDefinition.create(meshdefinition, Globals.BodyTextureSize, Globals.BodyTextureSize);

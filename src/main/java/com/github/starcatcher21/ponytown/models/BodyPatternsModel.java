@@ -54,9 +54,8 @@ public class BodyPatternsModel extends EntityModel<AvatarRenderState> {
         return LayerDefinition.create(mesh, 64, 64);
     }
 
-    public void syncWithPonyModel(PonyModel pony) {
+    public void syncWithPonyModel(PonyModel pony, AvatarRenderState state) {
         copyPartTransform(pony.body, this.bodyV0);
-        copyPartTransform(pony.head, this.headV0);
         copyPartTransform(pony.leftArm, this.leftArmV0);
         copyPartTransform(pony.rightArm, this.rightArmV0);
         copyPartTransform(pony.leftLeg, this.leftLegV0);

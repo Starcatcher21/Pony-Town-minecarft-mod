@@ -24,6 +24,10 @@ public class BodyPatternsLayer extends RenderLayer<AvatarRenderState, PonyModel>
 
     @Override
     public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int lightCoords, AvatarRenderState state, float yRot, float xRot) {
+        if (state.isInvisible) {
+            return;
+        }
+
         PonyModel mainModel = this.getParentModel();
 
         int tint = ARGB.color(0xFF, Globals.DefaultPony().BodyPatternsColors);
@@ -38,19 +42,23 @@ public class BodyPatternsLayer extends RenderLayer<AvatarRenderState, PonyModel>
             tint = ARGB.color(0xFF, skin.BodyPatternsColors);
             pattern = skin.BodyPatterns;
         }
-        this.variantModel.root().visible = !state.isInvisible;
 
         RenderType renderType = mainModel.renderType(Identifier.fromNamespaceAndPath(PonyTown.MOD_ID, "textures/entity/pony/bodypatterns/" + pattern + ".png"));
 
-        this.variantModel.syncWithPonyModel(mainModel);
+        variantModel.syncWithPonyModel(mainModel, state);
 
-        if (this.variantModel.root().visible) {
-            submitNodeCollector.submitModelPart(this.variantModel.bodyV0, poseStack, renderType, lightCoords, OverlayTexture.NO_OVERLAY, null, tint, null);
-            submitNodeCollector.submitModelPart(this.variantModel.headV0, poseStack, renderType, lightCoords, OverlayTexture.NO_OVERLAY, null, tint, null);
-            submitNodeCollector.submitModelPart(this.variantModel.leftArmV0, poseStack, renderType, lightCoords, OverlayTexture.NO_OVERLAY, null, tint, null);
-            submitNodeCollector.submitModelPart(this.variantModel.rightArmV0, poseStack, renderType, lightCoords, OverlayTexture.NO_OVERLAY, null, tint, null);
-            submitNodeCollector.submitModelPart(this.variantModel.leftLegV0, poseStack, renderType, lightCoords, OverlayTexture.NO_OVERLAY, null, tint, null);
-            submitNodeCollector.submitModelPart(this.variantModel.rightLegV0, poseStack, renderType, lightCoords, OverlayTexture.NO_OVERLAY, null, tint, null);
-        }
+        poseStack.pushPose();
+        poseStack.translate(this.variantModel.headV0.x / 16.0F, this.variantModel.headV0.y / 16.0F, this.variantModel.headV0.z / 16.0F);
+        poseStack.mulPose(com.mojang.math.Axis.YP.rotation(state.yRot * ((float)Math.PI / 180F)));
+        poseStack.mulPose(com.mojang.math.Axis.XP.rotation(state.xRot * ((float)Math.PI / 180F)));
+        poseStack.translate(-this.variantModel.headV0.x / 16.0F, -this.variantModel.headV0.y / 16.0F, -this.variantModel.headV0.z / 16.0F);
+        submitNodeCollector.submitModelPart(this.variantModel.headV0, poseStack, renderType, lightCoords, OverlayTexture.NO_OVERLAY, null, tint, null);
+        poseStack.popPose();
+
+        submitNodeCollector.submitModelPart(this.variantModel.bodyV0, poseStack, renderType, lightCoords, OverlayTexture.NO_OVERLAY, null, tint, null);
+        submitNodeCollector.submitModelPart(this.variantModel.leftArmV0, poseStack, renderType, lightCoords, OverlayTexture.NO_OVERLAY, null, tint, null);
+        submitNodeCollector.submitModelPart(this.variantModel.rightArmV0, poseStack, renderType, lightCoords, OverlayTexture.NO_OVERLAY, null, tint, null);
+        submitNodeCollector.submitModelPart(this.variantModel.leftLegV0, poseStack, renderType, lightCoords, OverlayTexture.NO_OVERLAY, null, tint, null);
+        submitNodeCollector.submitModelPart(this.variantModel.rightLegV0, poseStack, renderType, lightCoords, OverlayTexture.NO_OVERLAY, null, tint, null);
     }
 }

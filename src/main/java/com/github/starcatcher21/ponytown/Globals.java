@@ -15,5 +15,6 @@ public class Globals {
     public static int TAIL_VARIANT = 2;
     public static int EYES_VARIANT = 5;
     public static int PUPIL_VARIANT = 4;
+    public static int EYESHADOW_VARIANT = 3;
     public static int BODY_PATTERNS = 4;
 }
