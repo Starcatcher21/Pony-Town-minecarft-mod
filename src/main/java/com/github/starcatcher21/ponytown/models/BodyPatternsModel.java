@@ -1,5 +1,6 @@
 package com.github.starcatcher21.ponytown.models;
 
+import com.github.starcatcher21.ponytown.CustomRenderState;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -35,7 +36,7 @@ public class BodyPatternsModel extends EntityModel<AvatarRenderState> {
                 .texOffs(16, 41).addBox(-2.04F, -8.5F, -0.996F, 4.0F, 9.0F, 4.0F, new CubeDeformation(0.01F))
                 .texOffs(50, 0).addBox(-2.54F, -16.5F, 1.994F, 2.0F, 3.0F, 1.0F, new CubeDeformation(0.01F))
                 .texOffs(16, 37).addBox(0.56F, -16.5F, 1.994F, 2.0F, 3.0F, 1.0F, new CubeDeformation(0.01F))
-                .texOffs(48, 45).addBox(-1.99F, -11.5F, -6.996F, 4.0F, 3.0F, 3.0F, new CubeDeformation(0.01F)), PartPose.offset(-0.01F, 8.5F, -10.004F));
+                .texOffs(48, 45).addBox(-1.99F, -11.5F, -6.996F, 4.0F, 3.0F, 3.0F, new CubeDeformation(0.01F)), PartPose.ZERO);
 
         root.addOrReplaceChild("left_arm_v0", CubeListBuilder.create().texOffs(26, 25)
                 .addBox(-2.0F, -1.5F, -2.0F, 4.0F, 12.0F, 4.0F, new CubeDeformation(0.01F)), PartPose.ZERO);
@@ -54,7 +55,8 @@ public class BodyPatternsModel extends EntityModel<AvatarRenderState> {
         return LayerDefinition.create(mesh, 64, 64);
     }
 
-    public void syncWithPonyModel(PonyModel pony, AvatarRenderState state) {
+    // In BodyPatternsModel.java
+    public void syncWithPonyModel(PonyModel pony) {
         copyPartTransform(pony.body, this.bodyV0);
         copyPartTransform(pony.leftArm, this.leftArmV0);
         copyPartTransform(pony.rightArm, this.rightArmV0);

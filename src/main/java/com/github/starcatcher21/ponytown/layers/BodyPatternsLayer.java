@@ -4,6 +4,7 @@ import com.github.starcatcher21.ponytown.*;
 import com.github.starcatcher21.ponytown.models.BodyPatternsModel;
 import com.github.starcatcher21.ponytown.models.PonyModel;
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
@@ -45,20 +46,21 @@ public class BodyPatternsLayer extends RenderLayer<AvatarRenderState, PonyModel>
 
         RenderType renderType = mainModel.renderType(Identifier.fromNamespaceAndPath(PonyTown.MOD_ID, "textures/entity/pony/bodypatterns/" + pattern + ".png"));
 
-        variantModel.syncWithPonyModel(mainModel, state);
+//        variantModel.syncWithPonyModel(mainModel);
 
+        submitBakedPart(poseStack, submitNodeCollector, mainModel.head, this.variantModel.headV0, renderType, lightCoords, tint);
+        submitBakedPart(poseStack, submitNodeCollector, mainModel.body, this.variantModel.bodyV0, renderType, lightCoords, tint);
+        submitBakedPart(poseStack, submitNodeCollector, mainModel.leftArm, this.variantModel.leftArmV0, renderType, lightCoords, tint);
+        submitBakedPart(poseStack, submitNodeCollector, mainModel.rightArm, this.variantModel.rightArmV0, renderType, lightCoords, tint);
+        submitBakedPart(poseStack, submitNodeCollector, mainModel.leftLeg, this.variantModel.leftLegV0, renderType, lightCoords, tint);
+        submitBakedPart(poseStack, submitNodeCollector, mainModel.rightLeg, this.variantModel.rightLegV0, renderType, lightCoords, tint);
+    }
+
+    private void submitBakedPart(PoseStack poseStack, SubmitNodeCollector collector, ModelPart ponyPart, ModelPart variantPart,
+                                 RenderType renderType, int lightCoords, int tint) {
         poseStack.pushPose();
-        poseStack.translate(this.variantModel.headV0.x / 16.0F, this.variantModel.headV0.y / 16.0F, this.variantModel.headV0.z / 16.0F);
-        poseStack.mulPose(com.mojang.math.Axis.YP.rotation(state.yRot * ((float)Math.PI / 180F)));
-        poseStack.mulPose(com.mojang.math.Axis.XP.rotation(state.xRot * ((float)Math.PI / 180F)));
-        poseStack.translate(-this.variantModel.headV0.x / 16.0F, -this.variantModel.headV0.y / 16.0F, -this.variantModel.headV0.z / 16.0F);
-        submitNodeCollector.submitModelPart(this.variantModel.headV0, poseStack, renderType, lightCoords, OverlayTexture.NO_OVERLAY, null, tint, null);
+        ponyPart.translateAndRotate(poseStack);
+        collector.submitModelPart(variantPart, poseStack, renderType, lightCoords, OverlayTexture.NO_OVERLAY, null, tint, null);
         poseStack.popPose();
-
-        submitNodeCollector.submitModelPart(this.variantModel.bodyV0, poseStack, renderType, lightCoords, OverlayTexture.NO_OVERLAY, null, tint, null);
-        submitNodeCollector.submitModelPart(this.variantModel.leftArmV0, poseStack, renderType, lightCoords, OverlayTexture.NO_OVERLAY, null, tint, null);
-        submitNodeCollector.submitModelPart(this.variantModel.rightArmV0, poseStack, renderType, lightCoords, OverlayTexture.NO_OVERLAY, null, tint, null);
-        submitNodeCollector.submitModelPart(this.variantModel.leftLegV0, poseStack, renderType, lightCoords, OverlayTexture.NO_OVERLAY, null, tint, null);
-        submitNodeCollector.submitModelPart(this.variantModel.rightLegV0, poseStack, renderType, lightCoords, OverlayTexture.NO_OVERLAY, null, tint, null);
     }
 }

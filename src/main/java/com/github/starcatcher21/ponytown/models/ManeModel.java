@@ -9,6 +9,7 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.util.Mth;
 
 public class ManeModel<S extends AvatarRenderState> extends EntityModel<S> {
@@ -31,7 +32,7 @@ public class ManeModel<S extends AvatarRenderState> extends EntityModel<S> {
         MeshDefinition meshdefinition = new MeshDefinition();
         PartDefinition root = meshdefinition.getRoot();
 
-        PartDefinition hat = root.addOrReplaceChild("hat", CubeListBuilder.create(), PartPose.offset(-0.01F, 8.5F, -10.004F));
+        PartDefinition hat = root.addOrReplaceChild("hat", CubeListBuilder.create(), PartPose.ZERO);
 
         // Variant 0 (Default)
         hat.addOrReplaceChild("variant_0", CubeListBuilder.create()
@@ -94,17 +95,5 @@ public class ManeModel<S extends AvatarRenderState> extends EntityModel<S> {
         this.variant3.visible = (variant == 3);
 
         this.root.visible = !state.isInvisible;
-
-
-        // Sync mane rotations with the player's head rotations
-        this.hat.xRot = state.xRot * ((float)Math.PI / 180F);
-        this.hat.yRot = state.yRot * ((float)Math.PI / 180F);
-
-        // Inherit flying/swimming state adjustments
-        if (state.isFallFlying) {
-            this.hat.xRot = -0.7853982f;
-        } else if (state.swimAmount > 0.0f) {
-            this.hat.xRot = Mth.rotLerpRad(state.swimAmount, this.hat.xRot, -0.7853982f);
-        }
     }
 }

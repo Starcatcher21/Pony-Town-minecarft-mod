@@ -224,10 +224,10 @@ public class PonyModel extends PlayerModel {
         }
         this.setupAttackAnimation(state);
         if (((HumanoidRenderState)state).isCrouching) {
-            this.body.xRot = 0.5f;
+            this.body.xRot = 0.3f;
             this.rightArm.xRot += 0.4f;
             this.leftArm.xRot += 0.4f;
-            this.head.y -= 0.8f;
+            this.head.y -= -1f;
 //            this.rightLeg.z += 4.0f;
 //            this.leftLeg.z += 4.0f;
 //            this.head.y += 4.2f;
