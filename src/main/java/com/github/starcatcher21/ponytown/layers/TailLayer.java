@@ -26,6 +26,9 @@ public class TailLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 
     @Override
     public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int lightCoords, AvatarRenderState state, float yRot, float xRot) {
+        if (state.isInvisible) {
+            return;
+        }
         int tint = ARGB.color(0xFF, Globals.DefaultPony().TailColor);
         int variant = 0;
         String uuid = null;
@@ -38,15 +41,13 @@ public class TailLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
             variant = skin.TailVariant;
         }
         RenderType renderType = this.tailModel.renderType(Identifier.fromNamespaceAndPath(PonyTown.MOD_ID, "textures/entity/pony/tail/" + variant + ".png"));
-//        submitNodeCollector.submitModel(this.tailModel, state, poseStack, renderType, lightCoords, OverlayTexture.NO_OVERLAY, tint, null, 0x00000000, null);
-        submitBakedPart(poseStack, submitNodeCollector, this.tailModel.root(), renderType, lightCoords, tint, state);
+        submitBakedPart(poseStack, submitNodeCollector, this.tailModel.getChildPart("variant_"+variant), renderType, lightCoords, tint);
     }
     private void submitBakedPart(PoseStack poseStack, SubmitNodeCollector collector, ModelPart variantPart,
-                                 RenderType renderType, int lightCoords, int tint, AvatarRenderState state) {
+                                 RenderType renderType, int lightCoords, int tint) {
         poseStack.pushPose();
         this.getParentModel().body.translateAndRotate(poseStack);
-        poseStack.translate(0.0F, 1.1F, 1.1F);
-        this.tailModel.setupAnim(state);
+        poseStack.translate(0.0F, 1.06F, 1.13F);
         collector.submitModelPart(variantPart, poseStack, renderType, lightCoords, OverlayTexture.NO_OVERLAY, null, tint, null);
         poseStack.popPose();
     }

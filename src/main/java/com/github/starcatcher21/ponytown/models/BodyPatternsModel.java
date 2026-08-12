@@ -1,6 +1,5 @@
 package com.github.starcatcher21.ponytown.models;
 
-import com.github.starcatcher21.ponytown.CustomRenderState;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -14,6 +13,10 @@ public class BodyPatternsModel extends EntityModel<AvatarRenderState> {
     public final ModelPart leftArmV0;
     public final ModelPart rightLegV0;
     public final ModelPart leftLegV0;
+    public final ModelPart rightArmHoofV0;
+    public final ModelPart leftArmHoofV0;
+    public final ModelPart rightLegHoofV0;
+    public final ModelPart leftLegHoofV0;
 
     public BodyPatternsModel(ModelPart root) {
         super(root);
@@ -23,6 +26,10 @@ public class BodyPatternsModel extends EntityModel<AvatarRenderState> {
         this.rightArmV0 = root.getChild("right_arm_v0");
         this.leftLegV0 = root.getChild("left_leg_v0");
         this.rightLegV0 = root.getChild("right_leg_v0");
+        this.leftArmHoofV0 = root.getChild("left_arm_hoof_v0");
+        this.rightArmHoofV0 = root.getChild("right_arm_hoof_v0");
+        this.leftLegHoofV0 = root.getChild("left_leg_hoof_v0");
+        this.rightLegHoofV0 = root.getChild("right_leg_hoof_v0");
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -52,27 +59,20 @@ public class BodyPatternsModel extends EntityModel<AvatarRenderState> {
                 .addBox(-2.0F, 2.0F, -2.0F, 4.0F, 9.0F, 4.0F, new CubeDeformation(0.01F))
                 .texOffs(48, 38).addBox(-2.0F, -1.0F, -4.0F, 4.0F, 3.0F, 4.0F, new CubeDeformation(0.01F)), PartPose.ZERO);
 
+        root.addOrReplaceChild("left_arm_hoof_v0", CubeListBuilder.create().texOffs(26, 25)
+                .addBox(-2.0F, -1.5F, -2.0F, 4.0F, 12.0F, 4.0F, new CubeDeformation(0.01F)), PartPose.ZERO);
+
+        root.addOrReplaceChild("right_arm_hoof_v0", CubeListBuilder.create().texOffs(0, 37)
+                .addBox(-2.0F, -1.5F, -2.0F, 4.0F, 12.0F, 4.0F, new CubeDeformation(0.01F)), PartPose.ZERO);
+
+        root.addOrReplaceChild("left_leg_hoof_v0", CubeListBuilder.create().texOffs(32, 41)
+                .addBox(-2.0F, 2.0F, -2.0F, 4.0F, 9.0F, 4.0F, new CubeDeformation(0.01F))
+                .texOffs(48, 38).addBox(-2.0F, -1.0F, -4.0F, 4.0F, 3.0F, 4.0F, new CubeDeformation(0.01F)), PartPose.ZERO);
+
+        root.addOrReplaceChild("right_leg_hoof_v0", CubeListBuilder.create().texOffs(42, 25)
+                .addBox(-2.0F, 2.0F, -2.0F, 4.0F, 9.0F, 4.0F, new CubeDeformation(0.01F))
+                .texOffs(48, 38).addBox(-2.0F, -1.0F, -4.0F, 4.0F, 3.0F, 4.0F, new CubeDeformation(0.01F)), PartPose.ZERO);
+
         return LayerDefinition.create(mesh, 64, 64);
-    }
-
-    // In BodyPatternsModel.java
-    public void syncWithPonyModel(PonyModel pony) {
-        copyPartTransform(pony.body, this.bodyV0);
-        copyPartTransform(pony.leftArm, this.leftArmV0);
-        copyPartTransform(pony.rightArm, this.rightArmV0);
-        copyPartTransform(pony.leftLeg, this.leftLegV0);
-        copyPartTransform(pony.rightLeg, this.rightLegV0);
-    }
-
-    private void copyPartTransform(ModelPart source, ModelPart target) {
-        target.x = source.x;
-        target.y = source.y;
-        target.z = source.z;
-        target.xRot = source.xRot;
-        target.yRot = source.yRot;
-        target.zRot = source.zRot;
-        target.xScale = source.xScale;
-        target.yScale = source.yScale;
-        target.zScale = source.zScale;
     }
 }

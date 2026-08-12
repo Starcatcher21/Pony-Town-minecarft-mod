@@ -6,8 +6,6 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
-import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
-import net.minecraft.util.Mth;
 
 public class PupilRightModel<S extends AvatarRenderState> extends EntityModel<S> {
     private final ModelPart hat;
@@ -32,12 +30,4 @@ public class PupilRightModel<S extends AvatarRenderState> extends EntityModel<S>
 
         return LayerDefinition.create(meshdefinition, Globals.BodyTextureSize, Globals.BodyTextureSize);
     }
-
-    @Override
-    public void setupAnim(S state) {
-        this.variant0.visible = true;
-
-        this.root.visible = !state.isInvisible;
-    }
-
 }

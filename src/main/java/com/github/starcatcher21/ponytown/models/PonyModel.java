@@ -1,18 +1,19 @@
 package com.github.starcatcher21.ponytown.models;
 
-import com.github.starcatcher21.ponytown.Globals;
-import com.github.starcatcher21.ponytown.SkinManager;
 import com.google.common.collect.Maps;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.model.*;
+import net.minecraft.client.model.AnimationUtils;
+import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.effects.SpearAnimations;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.*;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.model.player.PlayerModel;
-import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.ArmedEntityRenderState;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
@@ -167,9 +168,7 @@ public class PonyModel extends PlayerModel {
         boolean fallFlying = ((HumanoidRenderState)state).isFallFlying;
         this.head.xRot = ((HumanoidRenderState)state).xRot * ((float)Math.PI / 180);
         this.head.yRot = ((HumanoidRenderState)state).yRot * ((float)Math.PI / 180);
-        if (fallFlying) {
-            this.head.xRot = -0.7853982f;
-        } else if (swimAmount > 0.0f) {
+        if (swimAmount > 0.0f) {
             this.head.xRot = Mth.rotLerpRad(swimAmount, this.head.xRot, -0.7853982f);
         }
         float animationPos = ((HumanoidRenderState)state).walkAnimationPos;

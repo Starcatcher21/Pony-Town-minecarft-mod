@@ -36,6 +36,7 @@ public class LayerDefinitionsMixin {
         LayerDefinition pupil_right = PupilRightModel.createBodyLayer();
         LayerDefinition pupil_left = PupilLeftModel.createBodyLayer();
         LayerDefinition patterns = LayerDefinition.create(PonyModel.createMesh(CubeDeformation.NONE, 0.0f), Globals.BodyTextureSize, Globals.BodyTextureSize);
+        LayerDefinition wings = WingsModel.createBodyLayer();
 
         // Overwrite the vanilla player layers
         modifiedMap.put(ModelLayers.PLAYER, pony);
@@ -47,6 +48,7 @@ public class LayerDefinitionsMixin {
         modifiedMap.put(ModModelLayers.PLAYER_PUPIL_RIGHT, pupil_right);
         modifiedMap.put(ModModelLayers.PLAYER_PUPIL_LEFT, pupil_left);
         modifiedMap.put(ModModelLayers.PLAYER_PATTERNS, patterns);
+        modifiedMap.put(ModModelLayers.PLAYER_WINGS, wings);
 
         // Set the modified map as the return value
         cir.setReturnValue(modifiedMap);

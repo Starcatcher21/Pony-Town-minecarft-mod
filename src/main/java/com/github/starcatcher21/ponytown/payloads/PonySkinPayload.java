@@ -15,6 +15,7 @@ public record PonySkinPayload(String playerUuid, PonySkin skin) implements Custo
                 buf.writeUtf(payload.playerUuid);
                 buf.writeInt(payload.skin.BodyColor);
                 buf.writeInt(payload.skin.ManeColor);
+                buf.writeInt(payload.skin.ManeColor2);
                 buf.writeInt(payload.skin.ManeVariant);
                 buf.writeInt(payload.skin.TailColor);
                 buf.writeInt(payload.skin.TailVariant);
@@ -24,11 +25,19 @@ public record PonySkinPayload(String playerUuid, PonySkin skin) implements Custo
                 buf.writeInt(payload.skin.PupilVariant);
                 buf.writeInt(payload.skin.BodyPatterns);
                 buf.writeInt(payload.skin.BodyPatternsColors);
+                buf.writeInt(payload.skin.BackManeColor);
+                buf.writeInt(payload.skin.BackManeVariant);
+                buf.writeInt(payload.skin.HoofVariant);
+                buf.writeInt(payload.skin.HoofColor);
+                buf.writeInt(payload.skin.WingsVariant);
+                buf.writeInt(payload.skin.WingsColor);
+                buf.writeInt(payload.skin.WingsColor2);
             },
             buf -> {
                 String uuid = buf.readUtf();
                 int bodyColor = buf.readInt();
                 int maneColor = buf.readInt();
+                int maneColor2 = buf.readInt();
                 int maneVariant = buf.readInt();
                 int tailColor = buf.readInt();
                 int tailVariant = buf.readInt();
@@ -38,7 +47,14 @@ public record PonySkinPayload(String playerUuid, PonySkin skin) implements Custo
                 int pupilVariant = buf.readInt();
                 int bodyPatterns = buf.readInt();
                 int bodyPatternsColors = buf.readInt();
-                PonySkin skin = new PonySkin(bodyColor, maneColor, tailColor, eyeColor, pupilColor, maneVariant, tailVariant, eyeVariant, pupilVariant, bodyPatterns, bodyPatternsColors);
+                int backManeColor = buf.readInt();
+                int backManeVariant = buf.readInt();
+                int hoofVariant = buf.readInt();
+                int hoofColor = buf.readInt();
+                int wingsVariant = buf.readInt();
+                int wingsColor = buf.readInt();
+                int wingsColor2 = buf.readInt();
+                PonySkin skin = new PonySkin(bodyColor, maneColor, maneColor2, tailColor, eyeColor, pupilColor, maneVariant, tailVariant, eyeVariant, pupilVariant, bodyPatterns, bodyPatternsColors, backManeVariant, backManeColor, hoofVariant, hoofColor, wingsVariant, wingsColor, wingsColor2);
                 return new PonySkinPayload(uuid, skin);
             }
     );

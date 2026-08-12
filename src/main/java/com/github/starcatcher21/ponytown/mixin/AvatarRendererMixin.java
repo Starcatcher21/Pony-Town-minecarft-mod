@@ -1,35 +1,42 @@
 package com.github.starcatcher21.ponytown.mixin;
 
-import com.github.starcatcher21.ponytown.CustomRenderState;
-import com.github.starcatcher21.ponytown.Globals;
-import com.github.starcatcher21.ponytown.PonySkin;
-import com.github.starcatcher21.ponytown.SkinManager;
-import com.mojang.authlib.minecraft.client.MinecraftClient;
+import com.github.starcatcher21.ponytown.*;
+import com.github.starcatcher21.ponytown.models.BodyPatternsModel;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.player.PlayerModel;
-import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.client.renderer.ItemInHandRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.entity.Avatar;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(AvatarRenderer.class)
 public class AvatarRendererMixin {
+
+    @Unique
+    private BodyPatternsModel ponytown$bodyPatternsModel;
+
     @Inject(at = @At("HEAD"), method = "renderHand", cancellable = true)
     private void renderHand(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int lightCoords, Identifier skinTexture, ModelPart arm, boolean hasSleeve, CallbackInfo ci) {
         AvatarRenderer renderer = (AvatarRenderer) (Object) this;
         PlayerModel model = (PlayerModel) renderer.getModel();
+
+        // Lazy initialize the body patterns model instance
+        if (this.ponytown$bodyPatternsModel == null) {
+            this.ponytown$bodyPatternsModel = new BodyPatternsModel(BodyPatternsModel.createBodyLayer().bakeRoot());
+        }
 
         // 1. Reset base pose
         arm.resetPose();
@@ -40,20 +47,55 @@ public class AvatarRendererMixin {
         model.leftArm.zRot = -0.1f;
         model.rightArm.zRot = 0.1f;
 
-        // 3. Obtain color tint
-        String uuid = Minecraft.getInstance().player.getStringUUID();
-        int tint = ARGB.color(0xFF, Globals.DefaultPony().BodyColor);
-        if (uuid != null) {
+        // 2. Fetch texture, pattern, and color data
+        String uuid = Minecraft.getInstance().player != null ? Minecraft.getInstance().player.getStringUUID() : null;
+
+        int bodyTint = ARGB.color(0xFF, Globals.DefaultPony().BodyColor);
+        int patternTint = ARGB.color(0xFF, Globals.DefaultPony().BodyPatternsColors);
+        int hoofTint = ARGB.color(0xFF, Globals.DefaultPony().HoofColor);
+
+        int pattern = Globals.DefaultPony().BodyPatterns;
+        int hoof = Globals.DefaultPony().HoofVariant;
+
+        if (uuid != null && SkinManager.CACHE.containsKey(uuid)) {
             PonySkin skin = SkinManager.CACHE.get(uuid);
             if (skin != null) {
-                tint = ARGB.color(0xFF, skin.BodyColor);
+                bodyTint = ARGB.color(0xFF, skin.BodyColor);
+                patternTint = ARGB.color(0xFF, skin.BodyPatternsColors);
+                hoofTint = ARGB.color(0xFF, skin.HoofColor);
+                pattern = skin.BodyPatterns;
+                hoof = skin.HoofVariant;
             }
         }
 
-        submitNodeCollector.submitModelPart(arm, poseStack, RenderTypes.entityTranslucent(skinTexture), lightCoords, OverlayTexture.NO_OVERLAY, null, tint, null);
+        // 3. Render base arm
+        submitNodeCollector.submitModelPart(arm, poseStack, RenderTypes.entityTranslucent(skinTexture), lightCoords, OverlayTexture.NO_OVERLAY, null, bodyTint, null);
+
+        // 4. Identify whether we are rendering the right or left arm
+        boolean isRightArm = (arm == model.rightArm);
+        ModelPart patternArmPart = isRightArm ? this.ponytown$bodyPatternsModel.rightArmV0 : this.ponytown$bodyPatternsModel.leftArmV0;
+        ModelPart hoofArmPart = isRightArm ? this.ponytown$bodyPatternsModel.rightArmHoofV0 : this.ponytown$bodyPatternsModel.leftArmHoofV0;
+
+        // 5. Build RenderTypes for pattern and hoof
+        RenderType patternRenderType = model.renderType(Identifier.fromNamespaceAndPath(PonyTown.MOD_ID, "textures/entity/pony/bodypatterns/" + pattern + ".png"));
+        RenderType hoofRenderType = model.renderType(Identifier.fromNamespaceAndPath(PonyTown.MOD_ID, "textures/entity/pony/hoofs/" + hoof + ".png"));
+
+        // 6. Submit Pattern and Hoof layers matching the arm transformations
+        ponytown$submitBakedPart(poseStack, submitNodeCollector, arm, patternArmPart, patternRenderType, lightCoords, patternTint);
+        ponytown$submitBakedPart(poseStack, submitNodeCollector, arm, hoofArmPart, hoofRenderType, lightCoords, hoofTint);
 
         ci.cancel();
     }
+
+    @Unique
+    private void ponytown$submitBakedPart(PoseStack poseStack, SubmitNodeCollector collector, ModelPart ponyPart, ModelPart variantPart,
+                                          RenderType renderType, int lightCoords, int tint) {
+        poseStack.pushPose();
+        ponyPart.translateAndRotate(poseStack);
+        collector.submitModelPart(variantPart, poseStack, renderType, lightCoords, OverlayTexture.NO_OVERLAY, null, tint, null);
+        poseStack.popPose();
+    }
+
     @Inject(
             method = "extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V",
             at = @At("TAIL")
@@ -61,6 +103,31 @@ public class AvatarRendererMixin {
     private void extractPlayerUuid(Avatar entity, AvatarRenderState state, float partialTick, CallbackInfo ci) {
         if (state instanceof CustomRenderState customState) {
             customState.ponytown$setUuid(entity.getUUID().toString());
+            customState.ponytown$setOnGround(entity.onGround());
+            customState.ponytown$setAirTIme(entity.onGround() ? 0 : (int) Math.floor(entity.fallDistance));
+            customState.ponytown$setCreative(entity.isInvulnerable());
         }
+    }
+
+    @Redirect(
+            method = "setupRotations(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;FF)V",
+            at = @At(
+                    value = "FIELD",
+                    target = "Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;shouldApplyFlyingYRot:Z"
+            )
+    )
+    private boolean disableFlyingYRot(AvatarRenderState state) {
+        return false;
+    }
+
+    @Redirect(
+            method = "setupRotations(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;FF)V",
+            at = @At(
+                    value = "FIELD",
+                    target = "Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;isAutoSpinAttack:Z"
+            )
+    )
+    private boolean disableFlyingYRot2(AvatarRenderState state) {
+        return true;
     }
 }

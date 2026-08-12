@@ -12,6 +12,7 @@ public class ModModelLayers {
     public static final ModelLayerLocation PLAYER_PUPIL_RIGHT = register("player", "pupil_right");
     public static final ModelLayerLocation PLAYER_PUPIL_LEFT = register("player", "pupil_left");
     public static final ModelLayerLocation PLAYER_PATTERNS = register("player", "patterns");
+    public static final ModelLayerLocation PLAYER_WINGS = register("player", "wings");
 
     private static ModelLayerLocation register(final String model) {
         return register(model, "main");

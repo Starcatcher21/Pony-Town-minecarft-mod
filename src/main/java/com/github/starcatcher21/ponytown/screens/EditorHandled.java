@@ -16,6 +16,7 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -27,6 +28,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import org.lwjgl.glfw.GLFW;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -60,19 +62,66 @@ public class EditorHandled extends AbstractContainerScreen<EditorScreenHandler> 
         this.scrollList = new ColorEditorList(this.minecraft, listWidth, listHeight, listY, itemHeight);
         this.scrollList.setX(listX);
 
-        this.scrollList.addListEntry(new ColorInputEntry("Body Color", skin -> skin.BodyColor, (skin, val) -> skin.BodyColor = val));
-        this.scrollList.addListEntry(new ColorInputEntry("Mane Color", skin -> skin.ManeColor, (skin, val) -> skin.ManeColor = val));
-        this.scrollList.addListEntry(new VariantInputEntry("Mane Variant", skin -> skin.ManeVariant, (skin, val) -> skin.ManeVariant = val, Globals.MANE_VARIANT));
-        this.scrollList.addListEntry(new ColorInputEntry("Tail Color", skin -> skin.TailColor, (skin, val) -> skin.TailColor = val));
-        this.scrollList.addListEntry(new VariantInputEntry("Tail Variant", skin -> skin.TailVariant, (skin, val) -> skin.TailVariant = val, Globals.TAIL_VARIANT));
-        this.scrollList.addListEntry(new ColorInputEntry("Eye Color", skin -> skin.EyeColor, (skin, val) -> skin.EyeColor = val));
-        this.scrollList.addListEntry(new VariantInputEntry("Eyes Variant", skin -> skin.EyeVariant, (skin, val) -> skin.EyeVariant = val, Globals.EYES_VARIANT));
-        this.scrollList.addListEntry(new ColorInputEntry("Pupil Color", skin -> skin.PupilColor, (skin, val) -> skin.PupilColor = val));
-        this.scrollList.addListEntry(new VariantInputEntry("Pupil Variant", skin -> skin.PupilVariant, (skin, val) -> skin.PupilVariant = val, Globals.PUPIL_VARIANT));
-        this.scrollList.addListEntry(new VariantInputEntry("Body Patterns", skin -> skin.BodyPatterns, (skin, val) -> skin.BodyPatterns = val, Globals.BODY_PATTERNS));
-        this.scrollList.addListEntry(new ColorInputEntry("Body Accent", skin -> skin.BodyPatternsColors, (skin, val) -> skin.BodyPatternsColors = val));
+        rebuildList();
 
         this.addRenderableWidget(this.scrollList);
+    }
+
+    private void rebuildList() {
+        if (this.scrollList == null) return;
+
+        double scrollAmount = this.scrollList.scrollAmount();
+
+        // Use clearEntries() instead of trying to iterate and remove from children()
+        this.scrollList.clearListEntries();
+
+        PonySkin currentSkin = Globals.DefaultPony();
+        if (this.minecraft != null && this.minecraft.player != null) {
+            String uuid = this.minecraft.player.getStringUUID();
+            currentSkin = SkinManager.CACHE.getOrDefault(uuid, Globals.DefaultPony());
+        }
+
+        this.scrollList.addListEntry(new ColorInputEntry("Body Color", skin -> skin.BodyColor, (skin, val) -> skin.BodyColor = val));
+
+        this.scrollList.addListEntry(new VariantInputEntry("Mane Variant",skin -> skin.ManeVariant, (skin, val) -> skin.ManeVariant = val,Globals.MANE_VARIANT));
+
+        if (PonySkin.isManeHaveColor(currentSkin.ManeVariant)) {
+            this.scrollList.addListEntry(new ColorInputEntry("Mane Color", skin -> skin.ManeColor, (skin, val) -> skin.ManeColor = val));
+        }
+
+        if (PonySkin.isManeHaveSecondColor(currentSkin.ManeVariant)) {
+            this.scrollList.addListEntry(new ColorInputEntry("Mane Color2", skin -> skin.ManeColor2, (skin, val) -> skin.ManeColor2 = val));
+        }
+
+        this.scrollList.addListEntry(new VariantInputEntry("Back Mane Variant", skin -> skin.BackManeVariant, (skin, val) -> skin.BackManeVariant = val, Globals.BACK_MANE_VARIANT));
+        if (currentSkin.BackManeVariant != 2) {
+            this.scrollList.addListEntry(new ColorInputEntry("Back Mane Color", skin -> skin.BackManeColor, (skin, val) -> skin.BackManeColor = val));
+        }
+        this.scrollList.addListEntry(new VariantInputEntry("Tail Variant", skin -> skin.TailVariant, (skin, val) -> skin.TailVariant = val, Globals.TAIL_VARIANT));
+        this.scrollList.addListEntry(new ColorInputEntry("Tail Color", skin -> skin.TailColor, (skin, val) -> skin.TailColor = val));
+        this.scrollList.addListEntry(new VariantInputEntry("Eyes Variant", skin -> skin.EyeVariant, (skin, val) -> skin.EyeVariant = val, Globals.EYES_VARIANT));
+        this.scrollList.addListEntry(new ColorInputEntry("Eye Color", skin -> skin.EyeColor, (skin, val) -> skin.EyeColor = val));
+        this.scrollList.addListEntry(new VariantInputEntry("Pupil Variant", skin -> skin.PupilVariant, (skin, val) -> skin.PupilVariant = val, Globals.PUPIL_VARIANT));
+        this.scrollList.addListEntry(new ColorInputEntry("Pupil Color", skin -> skin.PupilColor, (skin, val) -> skin.PupilColor = val));
+        this.scrollList.addListEntry(new VariantInputEntry("Body Patterns", skin -> skin.BodyPatterns, (skin, val) -> skin.BodyPatterns = val, Globals.BODY_PATTERNS));
+        if (currentSkin.BodyPatterns != 0) {
+            this.scrollList.addListEntry(new ColorInputEntry("Body Accent", skin -> skin.BodyPatternsColors, (skin, val) -> skin.BodyPatternsColors = val));
+        }
+        this.scrollList.addListEntry(new VariantInputEntry("Hoof Variant", skin -> skin.HoofVariant, (skin, val) -> skin.HoofVariant = val, Globals.HOOF_VARIANTS));
+        if (currentSkin.HoofVariant != 0) {
+            this.scrollList.addListEntry(new ColorInputEntry("Hoof Color", skin -> skin.HoofColor, (skin, val) -> skin.HoofColor = val));
+        }
+        this.scrollList.addListEntry(new VariantInputEntry("Wings Variant",skin -> skin.WingsVariant, (skin, val) -> skin.WingsVariant = val,Globals.WINGS_VARIANTS));
+
+        if (PonySkin.isWingsHaveColor(currentSkin.WingsVariant)) {
+            this.scrollList.addListEntry(new ColorInputEntry("Wings Color", skin -> skin.WingsColor, (skin, val) -> skin.WingsColor = val));
+        }
+
+        if (PonySkin.isWingsHaveSecondColor(currentSkin.WingsVariant)) {
+            this.scrollList.addListEntry(new ColorInputEntry("Wings Color2", skin -> skin.WingsColor2, (skin, val) -> skin.WingsColor2 = val));
+        }
+
+        this.scrollList.setScrollAmount(scrollAmount);
     }
 
     @Override
@@ -148,6 +197,29 @@ public class EditorHandled extends AbstractContainerScreen<EditorScreenHandler> 
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
+    @Override
+    public boolean keyPressed(KeyEvent event) {
+        if (this.getFocused() != null && this.getFocused().keyPressed(event)) {
+            return true;
+        }
+
+        if (this.scrollList != null) {
+            for (ColorEditorList.Entry entry : this.scrollList.children()) {
+                if (entry instanceof ColorInputEntry colorEntry) {
+                    if (colorEntry.inputField.isFocused()) {
+                        if (event.key() == GLFW.GLFW_KEY_ESCAPE) {
+                            this.onClose();
+                        }
+                        return true;
+                    }
+                }
+            }
+        }
+
+        // 3. Fallback to normal container screen behavior (closes on 'E' or 'Esc')
+        return super.keyPressed(event);
+    }
+
     public abstract static class EditorListEntry extends ContainerObjectSelectionList.Entry<EditorListEntry> {
     }
 
@@ -158,6 +230,10 @@ public class EditorHandled extends AbstractContainerScreen<EditorScreenHandler> 
 
         public int addListEntry(EditorListEntry entry) {
             return super.addEntry(entry);
+        }
+
+        public void clearListEntries() {
+            super.clearEntries();
         }
 
         @Override
@@ -282,6 +358,7 @@ public class EditorHandled extends AbstractContainerScreen<EditorScreenHandler> 
                 setter.accept(skin, val);
                 ClientPlayNetworking.send(new PonySkinPayload(uuid, skin));
             }
+            rebuildList();
         }
 
         @Override

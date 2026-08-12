@@ -32,19 +32,24 @@ public class BodyPatternsLayer extends RenderLayer<AvatarRenderState, PonyModel>
         PonyModel mainModel = this.getParentModel();
 
         int tint = ARGB.color(0xFF, Globals.DefaultPony().BodyPatternsColors);
+        int tintHoof = ARGB.color(0xFF, Globals.DefaultPony().HoofColor);
         String uuid = null;
         if (state instanceof CustomRenderState customState) {
             uuid = customState.ponytown$getUuid();
         }
         int pattern = Globals.DefaultPony().BodyPatterns;
+        int hoof = Globals.DefaultPony().HoofVariant;
 
         if (uuid != null && SkinManager.CACHE.containsKey(uuid)) {
             PonySkin skin = SkinManager.CACHE.get(uuid);
             tint = ARGB.color(0xFF, skin.BodyPatternsColors);
             pattern = skin.BodyPatterns;
+            tintHoof = ARGB.color(0xFF, skin.HoofColor);
+            hoof = skin.HoofVariant;
         }
 
         RenderType renderType = mainModel.renderType(Identifier.fromNamespaceAndPath(PonyTown.MOD_ID, "textures/entity/pony/bodypatterns/" + pattern + ".png"));
+        RenderType renderTypeHoof = mainModel.renderType(Identifier.fromNamespaceAndPath(PonyTown.MOD_ID, "textures/entity/pony/hoofs/" + hoof + ".png"));
 
 //        variantModel.syncWithPonyModel(mainModel);
 
@@ -54,6 +59,11 @@ public class BodyPatternsLayer extends RenderLayer<AvatarRenderState, PonyModel>
         submitBakedPart(poseStack, submitNodeCollector, mainModel.rightArm, this.variantModel.rightArmV0, renderType, lightCoords, tint);
         submitBakedPart(poseStack, submitNodeCollector, mainModel.leftLeg, this.variantModel.leftLegV0, renderType, lightCoords, tint);
         submitBakedPart(poseStack, submitNodeCollector, mainModel.rightLeg, this.variantModel.rightLegV0, renderType, lightCoords, tint);
+
+        submitBakedPart(poseStack, submitNodeCollector, mainModel.leftArm, this.variantModel.leftArmHoofV0, renderTypeHoof, lightCoords, tintHoof);
+        submitBakedPart(poseStack, submitNodeCollector, mainModel.rightArm, this.variantModel.rightArmHoofV0, renderTypeHoof, lightCoords, tintHoof);
+        submitBakedPart(poseStack, submitNodeCollector, mainModel.leftLeg, this.variantModel.leftLegHoofV0, renderTypeHoof, lightCoords, tintHoof);
+        submitBakedPart(poseStack, submitNodeCollector, mainModel.rightLeg, this.variantModel.rightLegHoofV0, renderTypeHoof, lightCoords, tintHoof);
     }
 
     private void submitBakedPart(PoseStack poseStack, SubmitNodeCollector collector, ModelPart ponyPart, ModelPart variantPart,
