@@ -3,6 +3,7 @@ package com.github.starcatcher21.ponycraft.layers;
 import com.github.starcatcher21.ponycraft.*;
 import com.github.starcatcher21.ponycraft.models.HornModel;
 import com.github.starcatcher21.ponycraft.models.ModModelLayers;
+import com.github.starcatcher21.ponycraft.models.PonyModel;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.player.PlayerModel;
@@ -16,10 +17,10 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 
-public class HornLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
+public class HornLayer extends RenderLayer<AvatarRenderState, PonyModel> {
     private final HornModel<AvatarRenderState> hornModel;
 
-    public HornLayer(RenderLayerParent<AvatarRenderState, PlayerModel> parent, EntityRendererProvider.Context context) {
+    public HornLayer(RenderLayerParent<AvatarRenderState, PonyModel> parent, EntityRendererProvider.Context context) {
         super(parent);
         this.hornModel = new HornModel<>(context.bakeLayer(ModModelLayers.PLAYER_HORN));
     }

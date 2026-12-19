@@ -1,10 +1,11 @@
 package com.github.starcatcher21.ponycraft;
 
+import com.google.common.reflect.TypeToken;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import com.google.gson.reflect.TypeToken;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.vehicle.minecart.Minecart;
+import net.neoforged.fml.loading.FMLPaths;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -40,7 +41,7 @@ public class SkinManager {
         //? fabric {
         /*return net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir();
         *///?} else {
-        return Path.of("config");
+        return FMLPaths.CONFIGDIR.get();
         //?}
     }
 
@@ -53,7 +54,8 @@ public class SkinManager {
             return;
         }
         try (FileReader reader = new FileReader(configFile, StandardCharsets.UTF_8)) {
-            Map<String, PonySkin> loaded = GSON.fromJson(reader, Map.class);
+            Type type = new TypeToken<Map<String, PonySkin>>() {}.getType();
+            Map<String, PonySkin> loaded = GSON.fromJson(reader, type);
             if (loaded != null) {
                 CACHE.clear();
                 CACHE.putAll(loaded);

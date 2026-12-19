@@ -1,6 +1,7 @@
 package com.github.starcatcher21.ponycraft.screens;
 
 import com.github.starcatcher21.ponycraft.Globals;
+import com.github.starcatcher21.ponycraft.PonyCraft;
 import com.github.starcatcher21.ponycraft.PonySkin;
 import com.github.starcatcher21.ponycraft.SkinManager;
 import com.github.starcatcher21.ponycraft.payloads.PonySkinPayload;
@@ -40,12 +41,16 @@ public class CutiemarkPainterScreen extends Screen {
     }
 
     private void loadExistingCutiemark() {
-        PonySkin skin = SkinManager.CACHE.getOrDefault(playerUuid.toString(), Globals.DefaultPony());
+        PonySkin skin = SkinManager.CACHE.getOrDefault(this.playerUuid.toString(), Globals.DefaultPony());
         byte[] bytes = skin.getCutiemarkBytes();
-        if (bytes == null || bytes.length == 0) {
+        if (bytes == null || bytes.length == 0) return;
+
+        NativeImage img = PonySkin.decodeCutiemark(bytes);   // ← handles PNG or raw
+        if (img == null) {
+            PonyCraft.LOGGER.warn("Unrecognized cutiemark format ({} bytes)", bytes.length);
             return;
         }
-        try (NativeImage img = NativeImage.read(new ByteArrayInputStream(bytes))) {
+        try (img) {
             int copyW = Math.min(GRID_SIZE, img.getWidth());
             int copyH = Math.min(GRID_SIZE, img.getHeight());
             for (int y = 0; y < copyH; y++) {
@@ -58,10 +63,8 @@ public class CutiemarkPainterScreen extends Screen {
                     pixels[y][x] = (a << 24) | (r << 16) | (g << 8) | b;
                 }
             }
-        } catch (Exception ignored) {
         }
     }
-
     @Override
     protected void init() {
         int canvasPx = GRID_SIZE * CELL_SIZE;
@@ -107,24 +110,31 @@ public class CutiemarkPainterScreen extends Screen {
     }
 
     private void saveCutiemark() {
-        NativeImage image = new NativeImage(GRID_SIZE, GRID_SIZE, false);
-        for (int y = 0; y < GRID_SIZE; y++) {
-            for (int x = 0; x < GRID_SIZE; x++) {
-                int argb = pixels[y][x];
-                int a = (argb >>> 24) & 0xFF;
-                int r = (argb >>> 16) & 0xFF;
-                int g = (argb >>> 8) & 0xFF;
-                int b = argb & 0xFF;
-                int abgr = (a << 24) | (b << 16) | (g << 8) | r;
-                image.setPixel(x, y, abgr);
-            }
-        }
+        String uuidStr = this.playerUuid.toString();
 
-        String uuidStr = playerUuid.toString();
-        PonySkin skin = SkinManager.CACHE.getOrDefault(uuidStr, Globals.DefaultPony());
-        skin.setCutiemarkFromImage(playerUuid, image);
-        SkinManager.CACHE.put(uuidStr, skin);
-        EditorHandled.sendSkinToServer(new PonySkinPayload(uuidStr, skin));
+        try (NativeImage image = new NativeImage(GRID_SIZE, GRID_SIZE, false)) {
+            for (int y = 0; y < GRID_SIZE; y++) {
+                for (int x = 0; x < GRID_SIZE; x++) {
+                    int argb = pixels[y][x];
+                    int a = (argb >>> 24) & 0xFF;
+                    int r = (argb >>> 16) & 0xFF;
+                    int g = (argb >>> 8) & 0xFF;
+                    int b = argb & 0xFF;
+                    int abgr = (a << 24) | (b << 16) | (g << 8) | r;
+                    image.setPixel(x, y, abgr);
+                }
+            }
+
+            PonySkin skin = SkinManager.CACHE.getOrDefault(uuidStr, Globals.DefaultPony());
+            skin.setCutiemarkFromImage(this.playerUuid, image);
+
+            byte[] verify = skin.getCutiemarkBytes();
+            PonyCraft.LOGGER.info("Cutiemark saved: {} bytes",
+                    verify == null ? "null" : verify.length);
+
+            SkinManager.CACHE.put(uuidStr, skin);
+            EditorHandled.sendSkinToServer(new PonySkinPayload(uuidStr, skin));
+        }
     }
 
     private void paintAt(double mouseX, double mouseY, boolean erase) {

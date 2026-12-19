@@ -8,8 +8,33 @@ import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 
 public class TailModel<S extends AvatarRenderState> extends EntityModel<S> {
+
+    private final ModelPart hat;
+    private final ModelPart variant0;
+    private final ModelPart variant1;
+    private final ModelPart variant2;
+    private final ModelPart variant3;
+    private final ModelPart variant4;
+
     public TailModel(ModelPart root) {
         super(root);
+        this.hat = root.getChild("hat");
+        this.variant0 = this.hat.getChild("variant_0");
+        this.variant1 = this.hat.getChild("variant_1");
+        this.variant2 = this.hat.getChild("variant_2");
+        this.variant3 = this.hat.getChild("variant_3");
+        this.variant4 = this.hat.getChild("variant_4");
+    }
+
+    public ModelPart getVariant(int variant) {
+        return switch (variant) {
+            case 0 -> this.variant0;
+            case 1 -> this.variant1;
+            case 2 -> this.variant2;
+            case 3 -> this.variant3;
+            case 4 -> this.variant4;
+            default -> this.variant0;
+        };
     }
 
     public static LayerDefinition createBodyLayer() {

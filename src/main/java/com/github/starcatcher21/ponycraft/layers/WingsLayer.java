@@ -2,6 +2,7 @@ package com.github.starcatcher21.ponycraft.layers;
 
 import com.github.starcatcher21.ponycraft.*;
 import com.github.starcatcher21.ponycraft.models.ModModelLayers;
+import com.github.starcatcher21.ponycraft.models.PonyModel;
 import com.github.starcatcher21.ponycraft.models.WingsModel;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.geom.ModelPart;
@@ -16,10 +17,10 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 
-public class WingsLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
+public class WingsLayer extends RenderLayer<AvatarRenderState, PonyModel> {
     private final WingsModel wingsModel;
 
-    public WingsLayer(RenderLayerParent<AvatarRenderState, PlayerModel> parent, EntityRendererProvider.Context context) {
+    public WingsLayer(RenderLayerParent<AvatarRenderState, PonyModel> parent, EntityRendererProvider.Context context) {
         super(parent);
         this.wingsModel = new WingsModel(context.bakeLayer(ModModelLayers.PLAYER_WINGS));
     }
@@ -30,7 +31,6 @@ public class WingsLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
             return;
         }
 
-        // Apply animations prior to rendering
         this.wingsModel.setupAnim(state);
 
         int tint1 = ARGB.color(0xFF, Globals.DefaultPony().WingsColor);

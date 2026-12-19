@@ -2,6 +2,7 @@ package com.github.starcatcher21.ponycraft.layers;
 
 import com.github.starcatcher21.ponycraft.*;
 import com.github.starcatcher21.ponycraft.models.ModModelLayers;
+import com.github.starcatcher21.ponycraft.models.PonyModel;
 import com.github.starcatcher21.ponycraft.models.TailModel;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.geom.ModelPart;
@@ -16,10 +17,10 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 
-public class TailLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
+public class TailLayer extends RenderLayer<AvatarRenderState, PonyModel> {
     private final TailModel<AvatarRenderState> tailModel;
 
-    public TailLayer(RenderLayerParent<AvatarRenderState, PlayerModel> parent, EntityRendererProvider.Context context) {
+    public TailLayer(RenderLayerParent<AvatarRenderState, PonyModel> parent, EntityRendererProvider.Context context) {
         super(parent);
         this.tailModel = new TailModel<>(context.bakeLayer(ModModelLayers.PLAYER_TAIL));
     }
@@ -41,9 +42,7 @@ public class TailLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
             variant = skin.TailVariant;
         }
         RenderType renderType = this.tailModel.renderType(Identifier.fromNamespaceAndPath(PonyCraft.MOD_ID, "textures/entity/pony/tail/" + variant + ".png"));
-        try {
-            submitBakedPart(poseStack, submitNodeCollector, this.tailModel.root().getChild("variant_"+variant), renderType, lightCoords, tint);
-        } catch (Exception ignored) {}
+        submitBakedPart(poseStack, submitNodeCollector, this.tailModel.getVariant(variant), renderType, lightCoords, tint);
     }
     private void submitBakedPart(PoseStack poseStack, SubmitNodeCollector collector, ModelPart variantPart,
                                  RenderType renderType, int lightCoords, int tint) {

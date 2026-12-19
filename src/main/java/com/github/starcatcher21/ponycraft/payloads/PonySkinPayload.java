@@ -68,12 +68,11 @@ public record PonySkinPayload(String playerUuid, PonySkin skin) implements Custo
                 int hornColor = buf.readInt();
                 int hornColor2 = buf.readInt();
 
+                PonySkin skin = new PonySkin(bodyColor, maneColor, maneColor2, tailColor, eyeColor, pupilColor, maneVariant, tailVariant, eyeVariant, pupilVariant, bodyPatterns, bodyPatternsColors, backManeVariant, backManeColor, hoofVariant, hoofColor, wingsVariant, wingsColor, wingsColor2, hornVariant, hornColor, hornColor2);
                 byte[] cutiemarkBytes = null;
                 if (buf.readBoolean()) {
                     cutiemarkBytes = buf.readByteArray(MAX_CUTIEMARK_BYTES);
                 }
-
-                PonySkin skin = new PonySkin(bodyColor, maneColor, maneColor2, tailColor, eyeColor, pupilColor, maneVariant, tailVariant, eyeVariant, pupilVariant, bodyPatterns, bodyPatternsColors, backManeVariant, backManeColor, hoofVariant, hoofColor, wingsVariant, wingsColor, wingsColor2, hornVariant, hornColor, hornColor2);
                 skin.setCutiemarkBytes(cutiemarkBytes);
                 return new PonySkinPayload(uuid, skin);
             }

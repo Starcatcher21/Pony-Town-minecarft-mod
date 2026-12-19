@@ -5,6 +5,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.util.Locale;
 import java.util.UUID;
 
@@ -34,14 +36,13 @@ public class PonySkin {
 
     private byte[] cutiemarkBytes;
     private Identifier cutiemarkTextureId;
-    private int cutiemarkRevision;
 
     public byte[] getCutiemarkBytes() {
-        return cutiemarkBytes;
+        return this.cutiemarkBytes;
     }
 
-    public void setCutiemarkBytes(byte[] cutiemarkBytes) {
-        this.cutiemarkBytes = cutiemarkBytes;
+    public void setCutiemarkBytes(byte[] bytes) {
+        this.cutiemarkBytes = bytes;
     }
 
     public PonySkin(int bodyColor, int maneColor, int maneColor2, int tailColor, int eyeColor, int pupilColor, int maneVariant, int tailVariant, int eyeVariant, int pupilVariant, int bodyPatterns, int bodyPatternsColors, int backMainVariant, int backMainColor, int hoofVariant, int hoofColor, int wingsVariant, int wingsColor, int wingsColor2, int hornVariant, int hornColor, int hornColor2) {
@@ -73,33 +74,17 @@ public class PonySkin {
         return cutiemarkTextureId;
     }
 
-    public void setCutiemarkFromImage(UUID playerUuid, NativeImage image) {
-        clearCutiemarkTexture();
-        if (playerUuid == null || image == null) {
-            this.cutiemarkBytes = null;
-            return;
-        }
-
+    public void setCutiemarkFromImage(UUID uuid, NativeImage image) {
         try {
-            this.cutiemarkBytes = image.getPixelBytes().array();
+            java.nio.ByteBuffer buf = image.getPixelBytes();
+            buf.rewind();
+            byte[] bytes = new byte[buf.remaining()];
+            buf.get(bytes);
+            this.cutiemarkBytes = bytes;   // raw ABGR
         } catch (Exception e) {
+            PonyCraft.LOGGER.error("Failed to copy cutiemark pixels", e);
             this.cutiemarkBytes = null;
         }
-
-        cutiemarkRevision++;
-        String safeUuid = playerUuid.toString().toLowerCase(Locale.ROOT).replace('-', '_');
-        Identifier id = Identifier.fromNamespaceAndPath(
-            PonyCraft.MOD_ID,
-            "dynamic/cutiemark/" + safeUuid + "_v" + cutiemarkRevision
-        );
-
-        DynamicTexture dynamicTexture = new DynamicTexture(
-            () -> PonyCraft.MOD_ID + "_cutiemark_" + safeUuid + "_v" + cutiemarkRevision,
-            image
-        );
-        dynamicTexture.upload();
-        Minecraft.getInstance().getTextureManager().register(id, dynamicTexture);
-        this.cutiemarkTextureId = id;
     }
 
     public void clearCutiemarkTexture() {
@@ -107,6 +92,35 @@ public class PonySkin {
             Minecraft.getInstance().getTextureManager().release(cutiemarkTextureId);
             cutiemarkTextureId = null;
         }
+    }
+
+    public static NativeImage decodeCutiemark(byte[] bytes) {
+        if (bytes == null || bytes.length == 0) return null;
+
+        // Try PNG first (handles any legacy data saved with the PNG path)
+        try {
+            NativeImage png = NativeImage.read(new java.io.ByteArrayInputStream(bytes));
+            if (png != null) return png;
+        } catch (Exception ignored) {
+            // Not PNG — fall through to raw
+        }
+
+        // Fall back to raw 16x16 ABGR (matches NativeImage.asByteArray() output)
+        if (bytes.length == 16 * 16 * 4) {
+            NativeImage raw = new NativeImage(16, 16, false);
+            int i = 0;
+            for (int y = 0; y < 16; y++) {
+                for (int x = 0; x < 16; x++) {
+                    int a = bytes[i++] & 0xFF;
+                    int b = bytes[i++] & 0xFF;
+                    int g = bytes[i++] & 0xFF;
+                    int r = bytes[i++] & 0xFF;
+                    raw.setPixel(x, y, (a << 24) | (b << 16) | (g << 8) | r);
+                }
+            }
+            return raw;
+        }
+        return null;
     }
 
 

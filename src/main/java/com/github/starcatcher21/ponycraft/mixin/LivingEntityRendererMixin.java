@@ -72,6 +72,7 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, S extend
             rawLayers.add(new BodyPatternsLayer(avatarRenderer, context));
             rawLayers.add(new com.github.starcatcher21.ponycraft.layers.WingsLayer(avatarRenderer, context));
             rawLayers.add(new HornLayer(avatarRenderer, context));
+            rawLayers.add(new CutiemarkLayer(avatarRenderer, context));
         }
     }
 

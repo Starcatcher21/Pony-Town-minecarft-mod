@@ -26,6 +26,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.lwjgl.glfw.GLFW;
@@ -59,7 +60,7 @@ public class EditorHandled extends AbstractContainerScreen<EditorScreenHandler> 
         //? fabric {
         /*ClientPlayNetworking.send(payload);
         *///?} else {
-        PacketDistributor.sendToAllPlayers(payload);
+        ClientPacketDistributor.sendToServer(payload);
         //?}
     }
 

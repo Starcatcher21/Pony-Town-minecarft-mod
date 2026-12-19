@@ -90,8 +90,11 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 	
 	private void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
 	    if (event.getEntity() instanceof ServerPlayer joinedPlayer) {
-	        SkinManager.CACHE.forEach((uuid, skin) ->
-	                PacketDistributor.sendToPlayer(joinedPlayer, new PonySkinPayload(uuid, skin))
+	        SkinManager.CACHE.forEach((uuid, skin) -> {
+				try {
+					PacketDistributor.sendToPlayer(joinedPlayer, new PonySkinPayload(uuid, skin));
+				} catch (Exception ignored) {}
+			}
 	        );
 	    }
 	}
