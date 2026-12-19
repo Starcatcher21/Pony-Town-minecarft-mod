@@ -1,0 +1,33 @@
+package com.github.starcatcher21.ponycraft.models;
+
+import com.github.starcatcher21.ponycraft.Globals;
+import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.*;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+
+public class PupilLeftModel<S extends AvatarRenderState> extends EntityModel<S> {
+    private final ModelPart hat;
+    private final ModelPart variant0;
+
+    public PupilLeftModel(ModelPart root) {
+        super(root);
+        this.hat = root.getChild("hat");
+        this.variant0 = this.hat.getChild("variant_0");
+    }
+
+    public static LayerDefinition createBodyLayer() {
+        MeshDefinition meshdefinition = new MeshDefinition();
+        PartDefinition root = meshdefinition.getRoot();
+
+        PartDefinition hat = root.addOrReplaceChild("hat", CubeListBuilder.create(),
+                PartPose.ZERO);
+
+        hat.addOrReplaceChild("variant_0", CubeListBuilder.create()
+                        .texOffs(6, 25).addBox(3.3F, -13.5F, -3.996F, 0.0F, 5.0F, 7.0F, new CubeDeformation(0.0F)),
+                PartPose.ZERO);
+
+        return LayerDefinition.create(meshdefinition, Globals.BodyTextureSize, Globals.BodyTextureSize);
+    }
+}

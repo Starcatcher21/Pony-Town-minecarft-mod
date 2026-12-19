@@ -1,8 +1,8 @@
 {
 	"schemaVersion": 1,
-	"id": "pony-town",
+	"id": "pony-craft",
 	"version": "${version}",
-	"name": "Pony Town",
+	"name": "Pony Craft",
 	"description": "This is an example description! Tell everyone what your mod is about!",
 	"authors": [
 		"Starcatcher"
@@ -12,19 +12,20 @@
 		"sources": "https://github.com/FabricMC/fabric-example-mod"
 	},
 	"license": "CC0-1.0",
-	"icon": "assets/pony-town/icon.png",
+	"icon": "assets/pony-craft/icon.png",
 	"environment": "*",
 	"entrypoints": {
 		"main": [
-			"com.github.starcatcher21.ponytown.PonyTown"
+			"com.github.starcatcher21.ponycraft.PonyCraft"
 		],
 		"client": [
-			"com.github.starcatcher21.ponytown.PonyTownClient"
+			"com.github.starcatcher21.ponycraft.PonyCraftClient"
 		]
 	},
 	"mixins": [
-		"pony-town.mixins.json"
+		"ponycraft.mixins.json"
 	],
+	"accessWidener": "ponycraft.accesswidener",
 	"depends": {
 		"fabricloader": ">=0.19.3",
 		"minecraft": "~26.2",
