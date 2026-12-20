@@ -32,36 +32,19 @@ import java.util.List;
 
 @Mixin(LivingEntityRenderer.class)
 public abstract class LivingEntityRendererMixin<T extends LivingEntity, S extends LivingEntityRenderState, M extends EntityModel<? super S>> {
-    @Shadow
-    protected M model;
+    @Shadow protected M model;
+    @Shadow @Final protected List<RenderLayer<S, M>> layers;
 
-    @Shadow
-    @Final
-    protected List<RenderLayer<S, M>> layers;
-
-    @Inject(
-            method = "<init>",
-            at = @At("RETURN")
-    )
+    @Inject(method = "<init>", at = @At("RETURN"))
     private void modifyModelInConstructor(EntityRendererProvider.Context context, M originalModel, float shadow, CallbackInfo ci) {
-        // Reassign the field to your custom model or a modified version
         if (originalModel instanceof PlayerModel) {
             @SuppressWarnings("unchecked")
             M customModel = (M) new PonyModel(context.bakeLayer(ModelLayers.PLAYER), model.renderType());
             this.model = customModel;
         }
     }
-    @Inject(method = "addLayer", at = @At("HEAD"), cancellable = true)
-    private void modifyLayers(RenderLayer<S, M> layer, CallbackInfoReturnable cir) {
-        if (layer instanceof WingsLayer || layer instanceof CapeLayer || layer instanceof HumanoidArmorLayer<?,?,?>) {
-            cir.cancel();
-        }
-    }
 
-    @Inject(
-            method = "<init>",
-            at = @At("RETURN")
-    )
+    @Inject(method = "<init>", at = @At("RETURN"))
     private void addCustomLayers(EntityRendererProvider.Context context, M originalModel, float shadow, CallbackInfo ci) {
         if ((Object) this instanceof AvatarRenderer avatarRenderer) {
             @SuppressWarnings({"rawtypes", "unchecked"})
@@ -79,22 +62,15 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, S extend
     @Inject(method = "getModelTint", at = @At("RETURN"), cancellable = true)
     private void tintRed(S state, CallbackInfoReturnable<Integer> cir) {
         if (state instanceof AvatarRenderState) {
-            String uuid = null;
-            if (state instanceof CustomRenderState customState) {
-                uuid = customState.ponytown$getUuid();
-            }
-
+            String uuid = (state instanceof CustomRenderState c) ? c.ponytown$getUuid() : null;
             if (uuid != null) {
                 PonySkin skin = SkinManager.CACHE.get(uuid);
                 if (skin != null) {
-                    int tint = ARGB.color(0xFF, skin.BodyColor);
-                    cir.setReturnValue(tint);
+                    cir.setReturnValue(ARGB.color(0xFF, skin.BodyColor));
                     return;
                 }
             }
-
-            int tint = ARGB.color(0xFF, Globals.DefaultPony().BodyColor);
-            cir.setReturnValue(tint);
+            cir.setReturnValue(ARGB.color(0xFF, Globals.DefaultPony().BodyColor));
         }
     }
 }

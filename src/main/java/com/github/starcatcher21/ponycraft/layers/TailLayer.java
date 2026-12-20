@@ -6,7 +6,6 @@ import com.github.starcatcher21.ponycraft.models.PonyModel;
 import com.github.starcatcher21.ponycraft.models.TailModel;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
@@ -44,12 +43,17 @@ public class TailLayer extends RenderLayer<AvatarRenderState, PonyModel> {
         RenderType renderType = this.tailModel.renderType(Identifier.fromNamespaceAndPath(PonyCraft.MOD_ID, "textures/entity/pony/tail/" + variant + ".png"));
         submitBakedPart(poseStack, submitNodeCollector, this.tailModel.getVariant(variant), renderType, lightCoords, tint);
     }
+
     private void submitBakedPart(PoseStack poseStack, SubmitNodeCollector collector, ModelPart variantPart,
                                  RenderType renderType, int lightCoords, int tint) {
         poseStack.pushPose();
         this.getParentModel().body.translateAndRotate(poseStack);
         poseStack.translate(0.0F, 1.06F, 1.13F);
-        collector.submitModelPart(variantPart, poseStack, renderType, lightCoords, OverlayTexture.NO_OVERLAY, null, tint, null);
+        //? if >=26.3 {
+        collector.submitModelPart(variantPart, poseStack, renderType, lightCoords, OverlayTexture.NO_OVERLAY, null, tint);
+        //?} else {
+        /*collector.submitModelPart(variantPart, poseStack, renderType, lightCoords, OverlayTexture.NO_OVERLAY, null, tint, null);
+        *///?}
         poseStack.popPose();
     }
 }

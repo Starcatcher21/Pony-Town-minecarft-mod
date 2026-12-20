@@ -47,7 +47,7 @@ public final class CutiemarkTextureCache {
         return id;
     }
 
-    private static NativeImage decode(byte[] bytes) {
+    public static NativeImage decode(byte[] bytes) {
         if (bytes == null || bytes.length == 0) return null;
 
         try {

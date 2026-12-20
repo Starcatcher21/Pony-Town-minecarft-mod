@@ -6,7 +6,6 @@ import com.github.starcatcher21.ponycraft.models.ModModelLayers;
 import com.github.starcatcher21.ponycraft.models.PonyModel;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
@@ -26,11 +25,13 @@ public class HornLayer extends RenderLayer<AvatarRenderState, PonyModel> {
     }
 
     @Override
-    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int lightCoords, AvatarRenderState state, float yRot, float xRot) {
+    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int lightCoords,
+                       AvatarRenderState state, float yRot, float xRot) {
         if (state.isInvisible) {
             return;
         }
-        int tint = ARGB.color(0xFF, Globals.DefaultPony().HornColor);
+
+        int tint  = ARGB.color(0xFF, Globals.DefaultPony().HornColor);
         int tint2 = ARGB.color(0xFF, Globals.DefaultPony().HornColor2);
         int variant = Globals.DefaultPony().HornVariant;
         String uuid = null;
@@ -40,30 +41,37 @@ public class HornLayer extends RenderLayer<AvatarRenderState, PonyModel> {
         }
         if (uuid != null && SkinManager.CACHE.containsKey(uuid)) {
             PonySkin skin = SkinManager.CACHE.get(uuid);
-            tint = ARGB.color(0xFF, skin.HornColor);
-            tint2 = ARGB.color(0xFF, skin.HornColor2);
-            variant = skin.HornVariant;
+            if (skin != null) {
+                tint  = ARGB.color(0xFF, skin.HornColor);
+                tint2 = ARGB.color(0xFF, skin.HornColor2);
+                variant = skin.HornVariant;
+            }
         }
 
-        RenderType renderType = this.hornModel.renderType(Identifier.fromNamespaceAndPath(PonyCraft.MOD_ID, "textures/entity/pony/horn/" + variant + ".png"));
+        if (variant < 0 || variant >= Globals.HORN_VARIANTS) variant = 0;
+
+        RenderType renderType = this.hornModel.renderType(
+                Identifier.fromNamespaceAndPath(PonyCraft.MOD_ID, "textures/entity/pony/horn/" + variant + ".png"));
 
         ModelPart hatPart = this.hornModel.root().getChild("hat");
-        ModelPart targetVariantPart = hatPart.getChild("variant_" + variant);
+        String variantKey = "variant_" + variant;
+        if (!hatPart.hasChild(variantKey)) {
+            PonyCraft.LOGGER.warn("[horn] missing part '{}' — falling back to variant_0 (skin corrupted?)", variantKey);
+            variantKey = "variant_0";
+        }
+        ModelPart targetVariantPart = hatPart.getChild(variantKey);
 
         if (!PonySkin.isHornHaveSecondColor(variant)) {
             submitBakedPart(poseStack, submitNodeCollector, targetVariantPart, renderType, lightCoords, tint);
         } else {
             submitBakedPart(poseStack, submitNodeCollector, targetVariantPart, renderType, lightCoords, tint);
 
-            // Render color_1 children
             for (int i = 0; i < 20; i++) {
                 String childName = "color_1_" + i;
                 if (targetVariantPart.hasChild(childName)) {
                     submitBakedPart(poseStack, submitNodeCollector, targetVariantPart.getChild(childName), renderType, lightCoords, tint);
                 }
             }
-
-            // Render color_2 children with skin.ManeColor2 (tint2)
             for (int i = 0; i < 20; i++) {
                 String childName = "color_2_" + i;
                 if (targetVariantPart.hasChild(childName)) {
@@ -77,7 +85,11 @@ public class HornLayer extends RenderLayer<AvatarRenderState, PonyModel> {
                                  RenderType renderType, int lightCoords, int tint) {
         poseStack.pushPose();
         this.getParentModel().head.translateAndRotate(poseStack);
-        collector.submitModelPart(modelPart, poseStack, renderType, lightCoords, OverlayTexture.NO_OVERLAY, null, tint, null);
+        //? if >=26.3 {
+        collector.submitModelPart(modelPart, poseStack, renderType, lightCoords, OverlayTexture.NO_OVERLAY, null, tint);
+        //?} else {
+        /*collector.submitModelPart(modelPart, poseStack, renderType, lightCoords, OverlayTexture.NO_OVERLAY, null, tint, null);
+        *///?}
         poseStack.popPose();
     }
 }

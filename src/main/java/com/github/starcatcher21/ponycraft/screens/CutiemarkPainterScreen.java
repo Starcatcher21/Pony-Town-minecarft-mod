@@ -12,9 +12,13 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
 
-import java.io.ByteArrayInputStream;
+//? if >=26.3 {
+import org.lwjgl.sdl.SDLMouse;
+//?} else {
+/*import org.lwjgl.glfw.GLFW;
+*///?}
+
 import java.util.UUID;
 
 public class CutiemarkPainterScreen extends Screen {
@@ -40,12 +44,28 @@ public class CutiemarkPainterScreen extends Screen {
         loadExistingCutiemark();
     }
 
+    private static boolean isLeftButton(int button) {
+        //? if >=26.3 {
+        return button == SDLMouse.SDL_BUTTON_LEFT;
+        //?} else {
+        /*return button == GLFW.GLFW_MOUSE_BUTTON_LEFT;
+        *///?}
+    }
+
+    private static boolean isRightButton(int button) {
+        //? if >=26.3 {
+        return button == SDLMouse.SDL_BUTTON_RIGHT;
+        //?} else {
+        /*return button == GLFW.GLFW_MOUSE_BUTTON_RIGHT;
+        *///?}
+    }
+
     private void loadExistingCutiemark() {
         PonySkin skin = SkinManager.CACHE.getOrDefault(this.playerUuid.toString(), Globals.DefaultPony());
         byte[] bytes = skin.getCutiemarkBytes();
         if (bytes == null || bytes.length == 0) return;
 
-        NativeImage img = PonySkin.decodeCutiemark(bytes);   // ← handles PNG or raw
+        NativeImage img = PonySkin.decodeCutiemark(bytes);
         if (img == null) {
             PonyCraft.LOGGER.warn("Unrecognized cutiemark format ({} bytes)", bytes.length);
             return;
@@ -65,6 +85,7 @@ public class CutiemarkPainterScreen extends Screen {
             }
         }
     }
+
     @Override
     protected void init() {
         int canvasPx = GRID_SIZE * CELL_SIZE;
@@ -150,8 +171,8 @@ public class CutiemarkPainterScreen extends Screen {
         if (super.mouseClicked(event, doubleClick)) {
             return true;
         }
-        if (event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT || event.button() == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
-            boolean erase = this.eraserMode || event.button() == GLFW.GLFW_MOUSE_BUTTON_RIGHT;
+        if (isLeftButton(event.button()) || isRightButton(event.button())) {
+            boolean erase = this.eraserMode || isRightButton(event.button());
             this.painting = true;
             paintAt(event.x(), event.y(), erase);
             return true;
@@ -162,7 +183,7 @@ public class CutiemarkPainterScreen extends Screen {
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
         if (this.painting) {
-            boolean erase = this.eraserMode || event.button() == GLFW.GLFW_MOUSE_BUTTON_RIGHT;
+            boolean erase = this.eraserMode || isRightButton(event.button());
             paintAt(event.x(), event.y(), erase);
             return true;
         }

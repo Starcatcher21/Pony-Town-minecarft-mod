@@ -3,6 +3,8 @@ package com.github.starcatcher21.ponycraft;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
 
 import java.io.ByteArrayOutputStream;
@@ -70,21 +72,40 @@ public class PonySkin {
         HornColor2 = hornColor2;
     }
 
-		public Identifier getCutiemarkTextureId() {
-        return cutiemarkTextureId;
+    public Identifier getCutiemarkTextureId() {
+    return cutiemarkTextureId;
     }
 
     public void setCutiemarkFromImage(UUID uuid, NativeImage image) {
         try {
+            //? if >=26.2 {
             java.nio.ByteBuffer buf = image.getPixelBytes();
             buf.rewind();
             byte[] bytes = new byte[buf.remaining()];
             buf.get(bytes);
-            this.cutiemarkBytes = bytes;   // raw ABGR
+            this.cutiemarkBytes = bytes;
+            //?} else {
+            /*this.cutiemarkBytes = pixelsToBytes(image.getPixelsABGR(), image.getWidth(), image.getHeight());
+            *///?}
         } catch (Exception e) {
             PonyCraft.LOGGER.error("Failed to copy cutiemark pixels", e);
             this.cutiemarkBytes = null;
         }
+    }
+
+    private static byte[] pixelsToBytes(int[] pixels, int width, int height) {
+        byte[] bytes = new byte[width * height * 4];
+        int i = 0;
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                int abgr = pixels[y * width + x];
+                bytes[i++] = (byte) ( abgr        & 0xFF); // R
+                bytes[i++] = (byte) ((abgr >>  8) & 0xFF); // G
+                bytes[i++] = (byte) ((abgr >> 16) & 0xFF); // B
+                bytes[i++] = (byte) ((abgr >> 24) & 0xFF); // A
+            }
+        }
+        return bytes;
     }
 
     public void clearCutiemarkTexture() {
@@ -96,28 +117,21 @@ public class PonySkin {
 
     public static NativeImage decodeCutiemark(byte[] bytes) {
         if (bytes == null || bytes.length == 0) return null;
-
-        // Try PNG first (handles any legacy data saved with the PNG path)
         try {
             NativeImage png = NativeImage.read(new java.io.ByteArrayInputStream(bytes));
             if (png != null) return png;
-        } catch (Exception ignored) {
-            // Not PNG — fall through to raw
-        }
-
-        // Fall back to raw 16x16 ABGR (matches NativeImage.asByteArray() output)
+        } catch (Exception ignored) {}
         if (bytes.length == 16 * 16 * 4) {
             NativeImage raw = new NativeImage(16, 16, false);
             int i = 0;
-            for (int y = 0; y < 16; y++) {
+            for (int y = 0; y < 16; y++)
                 for (int x = 0; x < 16; x++) {
-                    int a = bytes[i++] & 0xFF;
-                    int b = bytes[i++] & 0xFF;
-                    int g = bytes[i++] & 0xFF;
                     int r = bytes[i++] & 0xFF;
+                    int g = bytes[i++] & 0xFF;
+                    int b = bytes[i++] & 0xFF;
+                    int a = bytes[i++] & 0xFF;
                     raw.setPixel(x, y, (a << 24) | (b << 16) | (g << 8) | r);
                 }
-            }
             return raw;
         }
         return null;

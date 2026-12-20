@@ -33,12 +33,10 @@ public class AvatarRendererMixin {
         AvatarRenderer renderer = (AvatarRenderer) (Object) this;
         PlayerModel model = (PlayerModel) renderer.getModel();
 
-        // Lazy initialize the body patterns model instance
         if (this.ponytown$bodyPatternsModel == null) {
             this.ponytown$bodyPatternsModel = new BodyPatternsModel(BodyPatternsModel.createBodyLayer().bakeRoot());
         }
 
-        // 1. Reset base pose
         arm.resetPose();
         arm.visible = true;
 
@@ -47,7 +45,6 @@ public class AvatarRendererMixin {
         model.leftArm.zRot = -0.1f;
         model.rightArm.zRot = 0.1f;
 
-        // 2. Fetch texture, pattern, and color data
         String uuid = Minecraft.getInstance().player != null ? Minecraft.getInstance().player.getStringUUID() : null;
 
         int bodyTint = ARGB.color(0xFF, Globals.DefaultPony().BodyColor);
@@ -68,19 +65,19 @@ public class AvatarRendererMixin {
             }
         }
 
-        // 3. Render base arm
-        submitNodeCollector.submitModelPart(arm, poseStack, RenderTypes.entityTranslucent(skinTexture), lightCoords, OverlayTexture.NO_OVERLAY, null, bodyTint, null);
+        //? if >=26.3 {
+        submitNodeCollector.submitModelPart(arm, poseStack, RenderTypes.entityTranslucent(skinTexture), lightCoords, OverlayTexture.NO_OVERLAY, null, bodyTint);
+        //?} else {
+        /*submitNodeCollector.submitModelPart(arm, poseStack, RenderTypes.entityTranslucent(skinTexture), lightCoords, OverlayTexture.NO_OVERLAY, null, bodyTint, null);
+        *///?}
 
-        // 4. Identify whether we are rendering the right or left arm
         boolean isRightArm = (arm == model.rightArm);
         ModelPart patternArmPart = isRightArm ? this.ponytown$bodyPatternsModel.rightArmV0 : this.ponytown$bodyPatternsModel.leftArmV0;
         ModelPart hoofArmPart = isRightArm ? this.ponytown$bodyPatternsModel.rightArmHoofV0 : this.ponytown$bodyPatternsModel.leftArmHoofV0;
 
-        // 5. Build RenderTypes for pattern and hoof
         RenderType patternRenderType = model.renderType(Identifier.fromNamespaceAndPath(PonyCraft.MOD_ID, "textures/entity/pony/bodypatterns/" + pattern + ".png"));
         RenderType hoofRenderType = model.renderType(Identifier.fromNamespaceAndPath(PonyCraft.MOD_ID, "textures/entity/pony/hoofs/" + hoof + ".png"));
 
-        // 6. Submit Pattern and Hoof layers matching the arm transformations
         ponytown$submitBakedPart(poseStack, submitNodeCollector, arm, patternArmPart, patternRenderType, lightCoords, patternTint);
         ponytown$submitBakedPart(poseStack, submitNodeCollector, arm, hoofArmPart, hoofRenderType, lightCoords, hoofTint);
 
@@ -92,7 +89,11 @@ public class AvatarRendererMixin {
                                           RenderType renderType, int lightCoords, int tint) {
         poseStack.pushPose();
         ponyPart.translateAndRotate(poseStack);
-        collector.submitModelPart(variantPart, poseStack, renderType, lightCoords, OverlayTexture.NO_OVERLAY, null, tint, null);
+        //? if >=26.3 {
+        collector.submitModelPart(variantPart, poseStack, renderType, lightCoords, OverlayTexture.NO_OVERLAY, null, tint);
+        //?} else {
+        /*collector.submitModelPart(variantPart, poseStack, renderType, lightCoords, OverlayTexture.NO_OVERLAY, null, tint, null);
+        *///?}
         poseStack.popPose();
     }
 

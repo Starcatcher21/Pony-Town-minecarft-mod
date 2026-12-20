@@ -15,10 +15,10 @@ public class EditorScreenHandler extends AbstractContainerMenu {
 
     public EditorScreenHandler(int syncId, Inventory playerInventory, ContainerLevelAccess context) {
         //? if fabric {
-        /*super(ScreenHandlerTypes.EDITOR_HANDLER, syncId);
-        *///? } else {
-        super(ScreenHandlerTypes.EDITOR_HANDLER_HOLDER.get(), syncId);
-        //? }
+        super(ScreenHandlerTypes.EDITOR_HANDLER, syncId);
+        //? } else {
+        /*super(ScreenHandlerTypes.EDITOR_HANDLER_HOLDER.get(), syncId);
+        *///? }
         this.context = context;
     }
 

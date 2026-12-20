@@ -14,13 +14,13 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 //? fabric {
-/*import net.fabricmc.api.ModInitializer;
+import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-*///?} else {
-import net.neoforged.bus.api.IEventBus;
+//?} else {
+/*import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
@@ -28,19 +28,19 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
-//?}
+*///?}
 
 //? fabric {
-/*public class PonyCraft implements ModInitializer {
-	*///?} else {
-	@Mod(PonyCraft.MOD_ID)
+public class PonyCraft implements ModInitializer {
+	//?} else {
+	/*@Mod(PonyCraft.MOD_ID)
 	public class PonyCraft {
-//?}
+*///?}
 	public static final String MOD_ID = "ponycraft";
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
 	//? fabric {
-	/*@Override
+	@Override
 	public void onInitialize() {
 		SkinManager.init();
 
@@ -63,8 +63,8 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 				registerCommands(dispatcher)
 		);
 	}
-	*///?} else {
-	public PonyCraft(IEventBus modBus) {
+	//?} else {
+	/*public PonyCraft(IEventBus modBus) {
 	    SkinManager.init();
 	    modBus.addListener(this::onRegisterPayloads);
 	    NeoForge.EVENT_BUS.addListener(this::onRegisterCommands);
@@ -98,7 +98,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 	        );
 	    }
 	}
-	//?}
+	*///?}
 
 	private static void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher) {
 		dispatcher.register(Commands.literal("color")
@@ -135,12 +135,12 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 		PonySkinPayload payload = new PonySkinPayload(uuid, skin);
 		//? fabric {
-		/*for (ServerPlayer p : player.level().getServer().getPlayerList().getPlayers()) {
+		for (ServerPlayer p : player.level().getServer().getPlayerList().getPlayers()) {
 			ServerPlayNetworking.send(p, payload);
 		}
-		*///?} else {
-		PacketDistributor.sendToAllPlayers(payload);
-		//?}
+		//?} else {
+		/*PacketDistributor.sendToAllPlayers(payload);
+		*///?}
 	}
 
 	private static int handlePonyColor(CommandContext<CommandSourceStack> context, String part) {

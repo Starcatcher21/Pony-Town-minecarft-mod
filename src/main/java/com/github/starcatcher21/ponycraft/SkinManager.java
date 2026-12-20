@@ -5,7 +5,9 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.vehicle.minecart.Minecart;
-import net.neoforged.fml.loading.FMLPaths;
+//? if neoforge {
+/*import net.neoforged.fml.loading.FMLPaths;
+*///? }
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -39,10 +41,10 @@ public class SkinManager {
 
     private static Path resolveConfigDir() {
         //? fabric {
-        /*return net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir();
-        *///?} else {
-        return FMLPaths.CONFIGDIR.get();
-        //?}
+        return net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir();
+        //?} else {
+        /*return FMLPaths.CONFIGDIR.get();
+        *///?}
     }
 
     public static void loadSkins() {

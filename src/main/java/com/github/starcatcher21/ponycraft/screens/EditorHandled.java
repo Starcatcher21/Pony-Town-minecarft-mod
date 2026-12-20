@@ -5,7 +5,7 @@ import com.github.starcatcher21.ponycraft.PonyCraft;
 import com.github.starcatcher21.ponycraft.PonySkin;
 import com.github.starcatcher21.ponycraft.SkinManager;
 import com.github.starcatcher21.ponycraft.payloads.PonySkinPayload;
-import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -26,10 +26,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
-import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -38,10 +36,10 @@ import java.util.function.BiConsumer;
 import java.util.function.ToIntFunction;
 
 //? fabric {
-/*import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-*///?} else {
-import net.neoforged.neoforge.network.PacketDistributor;
-//?}
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+ //?} else {
+/*import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+*///?}
 
 public class EditorHandled extends AbstractContainerScreen<EditorScreenHandler> {
     public static Identifier editorTexture = Identifier.fromNamespaceAndPath(PonyCraft.MOD_ID, "textures/gui/editor.png");
@@ -58,10 +56,10 @@ public class EditorHandled extends AbstractContainerScreen<EditorScreenHandler> 
 
     static void sendSkinToServer(PonySkinPayload payload) {
         //? fabric {
-        /*ClientPlayNetworking.send(payload);
-        *///?} else {
-        ClientPacketDistributor.sendToServer(payload);
-        //?}
+        ClientPlayNetworking.send(payload);
+         //?} else {
+        /*ClientPacketDistributor.sendToServer(payload);
+        *///?}
     }
 
     @Override
@@ -235,7 +233,7 @@ public class EditorHandled extends AbstractContainerScreen<EditorScreenHandler> 
         if (this.scrollList != null) {
             for (ColorEditorList.Entry entry : this.scrollList.children()) {
                 if (entry instanceof ColorInputEntry colorEntry && colorEntry.inputField.isFocused()) {
-                    if (event.key() == GLFW.GLFW_KEY_ESCAPE) {
+                    if (event.key() == InputConstants.KEY_ESCAPE) {
                         this.onClose();
                     }
                     return true;

@@ -6,7 +6,6 @@ import com.github.starcatcher21.ponycraft.models.PonyModel;
 import com.github.starcatcher21.ponycraft.models.WingsModel;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
@@ -55,10 +54,8 @@ public class WingsLayer extends RenderLayer<AvatarRenderState, PonyModel> {
 
         boolean fly = isOnGround;
 
-        // Determine variant string prefix based on grounded status
         String variantKey = (fly ? "variant_" : "fly_variant_") + variant;
         String texturePath = "textures/entity/pony/" + (fly ? "wings/" : "wings_fly/") + variant + ".png";
-
 
         ModelPart hatPart = this.wingsModel.root().getChild("hat");
         if (!hatPart.hasChild(variantKey)) {
@@ -75,15 +72,12 @@ public class WingsLayer extends RenderLayer<AvatarRenderState, PonyModel> {
 
         poseStack.pushPose();
 
-        // 1. Attach to player body
         this.getParentModel().body.translateAndRotate(poseStack);
 
-        // 2. Apply root model hierarchy
         this.wingsModel.root().translateAndRotate(poseStack);
         hatPart.translateAndRotate(poseStack);
         targetVariantPart.translateAndRotate(poseStack);
 
-        // 3. Traverse and render nested tree
         renderPartTree(poseStack, submitNodeCollector, targetVariantPart, renderType, lightCoords, tint1, tint2, hasSecondColor, tint1);
 
         poseStack.popPose();
@@ -94,13 +88,12 @@ public class WingsLayer extends RenderLayer<AvatarRenderState, PonyModel> {
                                 boolean hasSecondColor, int currentTint) {
 
         for (int i = 0; i < 20; i++) {
-            // Process color_1 children
             String c1 = "color_1_" + i;
             if (part.hasChild(c1)) {
                 ModelPart child = part.getChild(c1);
                 int nextTint = hasSecondColor ? tint1 : currentTint;
 
-                collector.submitModelPart(child, poseStack, renderType, lightCoords, OverlayTexture.NO_OVERLAY, null, nextTint, null);
+                submitPart(collector, child, poseStack, renderType, lightCoords, nextTint);
 
                 poseStack.pushPose();
                 child.translateAndRotate(poseStack);
@@ -108,13 +101,12 @@ public class WingsLayer extends RenderLayer<AvatarRenderState, PonyModel> {
                 poseStack.popPose();
             }
 
-            // Process color_2 children
             String c2 = "color_2_" + i;
             if (part.hasChild(c2)) {
                 ModelPart child = part.getChild(c2);
                 int nextTint = hasSecondColor ? tint2 : currentTint;
 
-                collector.submitModelPart(child, poseStack, renderType, lightCoords, OverlayTexture.NO_OVERLAY, null, nextTint, null);
+                submitPart(collector, child, poseStack, renderType, lightCoords, nextTint);
 
                 poseStack.pushPose();
                 child.translateAndRotate(poseStack);
@@ -122,5 +114,14 @@ public class WingsLayer extends RenderLayer<AvatarRenderState, PonyModel> {
                 poseStack.popPose();
             }
         }
+    }
+
+    private void submitPart(SubmitNodeCollector collector, ModelPart part, PoseStack poseStack,
+                            RenderType renderType, int lightCoords, int tint) {
+        //? if >=26.3 {
+        collector.submitModelPart(part, poseStack, renderType, lightCoords, OverlayTexture.NO_OVERLAY, null, tint);
+        //?} else {
+        /*collector.submitModelPart(part, poseStack, renderType, lightCoords, OverlayTexture.NO_OVERLAY, null, tint, null);
+        *///?}
     }
 }

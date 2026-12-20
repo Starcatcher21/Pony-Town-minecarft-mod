@@ -51,8 +51,6 @@ public class BodyPatternsLayer extends RenderLayer<AvatarRenderState, PonyModel>
         RenderType renderType = mainModel.renderType(Identifier.fromNamespaceAndPath(PonyCraft.MOD_ID, "textures/entity/pony/bodypatterns/" + pattern + ".png"));
         RenderType renderTypeHoof = mainModel.renderType(Identifier.fromNamespaceAndPath(PonyCraft.MOD_ID, "textures/entity/pony/hoofs/" + hoof + ".png"));
 
-//        variantModel.syncWithPonyModel(mainModel);
-
         submitBakedPart(poseStack, submitNodeCollector, mainModel.head, this.variantModel.headV0, renderType, lightCoords, tint);
         submitBakedPart(poseStack, submitNodeCollector, mainModel.body, this.variantModel.bodyV0, renderType, lightCoords, tint);
         submitBakedPart(poseStack, submitNodeCollector, mainModel.leftArm, this.variantModel.leftArmV0, renderType, lightCoords, tint);
@@ -70,7 +68,11 @@ public class BodyPatternsLayer extends RenderLayer<AvatarRenderState, PonyModel>
                                  RenderType renderType, int lightCoords, int tint) {
         poseStack.pushPose();
         ponyPart.translateAndRotate(poseStack);
-        collector.submitModelPart(variantPart, poseStack, renderType, lightCoords, OverlayTexture.NO_OVERLAY, null, tint, null);
+        //? if >=26.3 {
+        collector.submitModelPart(variantPart, poseStack, renderType, lightCoords, OverlayTexture.NO_OVERLAY, null, tint);
+        //?} else {
+        /*collector.submitModelPart(variantPart, poseStack, renderType, lightCoords, OverlayTexture.NO_OVERLAY, null, tint, null);
+        *///?}
         poseStack.popPose();
     }
 }

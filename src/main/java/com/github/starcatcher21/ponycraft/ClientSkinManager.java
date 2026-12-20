@@ -15,20 +15,20 @@ import java.util.HashMap;
 import java.util.Map;
 
 //? fabric {
-/*import net.fabricmc.api.EnvType;
+import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.loader.api.FabricLoader;
-*///?} else {
-import net.neoforged.api.distmarker.Dist;
+//?} else {
+/*import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.fml.loading.FMLPaths;
-//?}
+*///?}
 
 //? fabric {
-/*@Environment(EnvType.CLIENT)
-*///?} else {
-@OnlyIn(Dist.CLIENT)
-//?}
+@Environment(EnvType.CLIENT)
+//?} else {
+/*@OnlyIn(Dist.CLIENT)
+*///?}
 public class ClientSkinManager {
     public static final Map<String, String> CLIENT_PRESETS = new HashMap<>();
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
@@ -37,13 +37,13 @@ public class ClientSkinManager {
     public static void init() {
         Path configDir;
         //? fabric {
-        /*if (FabricLoader.getInstance().getEnvironmentType() != EnvType.CLIENT) {
+        if (FabricLoader.getInstance().getEnvironmentType() != EnvType.CLIENT) {
             return;
         }
         configDir = FabricLoader.getInstance().getConfigDir();
-        *///?} else {
-        configDir = FMLPaths.CONFIGDIR.get();
-        //?}
+        //?} else {
+        /*configDir = FMLPaths.CONFIGDIR.get();
+        *///?}
         clientPresetsFile = configDir.resolve("ponycraft_presets.json").toFile();
         loadClientPresets();
     }

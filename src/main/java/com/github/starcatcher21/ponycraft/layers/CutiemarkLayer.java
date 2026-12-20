@@ -2,12 +2,9 @@ package com.github.starcatcher21.ponycraft.layers;
 
 import com.github.starcatcher21.ponycraft.*;
 import com.github.starcatcher21.ponycraft.models.CutiemarkModel;
-import com.github.starcatcher21.ponycraft.models.HornModel;
 import com.github.starcatcher21.ponycraft.models.ModModelLayers;
 import com.github.starcatcher21.ponycraft.models.PonyModel;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.model.geom.EntityModelSet;
-import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
@@ -55,7 +52,22 @@ public class CutiemarkLayer extends RenderLayer<AvatarRenderState, PonyModel> {
 
         this.cutiemarkModel.setupAnim(state);
 
+        // Option A: only the right flank renders
+        this.cutiemarkModel.cutiemarkRight.visible = true;
+        this.cutiemarkModel.cutiemarkLeft.visible = true;
+
+        //? if >=26.3 {
         collector.submitModel(
+                this.cutiemarkModel,
+                state,
+                poseStack,
+                texture,
+                lightCoords,
+                OverlayTexture.NO_OVERLAY,
+                0x0
+        );
+        //?} else {
+        /*collector.submitModel(
                 this.cutiemarkModel,
                 state,
                 poseStack,
@@ -65,6 +77,7 @@ public class CutiemarkLayer extends RenderLayer<AvatarRenderState, PonyModel> {
                 0x0,
                 null
         );
+        *///?}
 
         poseStack.popPose();
     }

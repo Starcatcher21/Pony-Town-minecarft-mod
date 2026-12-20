@@ -8,12 +8,20 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.util.Ease;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 
 public class Animations {
     public static void thirdPersonAttackHand(final PonyModel model, final AvatarRenderState state) {
-        float attackTime = state.attackTime;
+        //? if >=26.3 {
+        float attackTime = state.swingAnimation;
+        HumanoidArm arm = state.currentSwing != null
+                ? (state.currentSwing.hand() == InteractionHand.MAIN_HAND ? state.mainArm : state.mainArm.getOpposite())
+                : state.mainArm;
+        //?} else {
+        /*float attackTime = state.attackTime;
         HumanoidArm arm = state.attackArm;
+        *///?}
         ModelPart var10000 = model.rightArm;
         var10000.yRot -= model.body.yRot;
         var10000 = model.leftArm;
@@ -26,6 +34,7 @@ public class Animations {
         var10000 = model.getArm(arm);
         var10000.xRot += (90.0F * prepare - 120.0F * attack + 30.0F * retract) * ((float)Math.PI / 180F);
     }
+
     private static float progress(final float time, final float start, final float end) {
         return Mth.clamp(Mth.inverseLerp(time, start, end), 0.0F, 1.0F);
     }
@@ -39,6 +48,7 @@ public class Animations {
                     new Keyframe(0.5F, KeyframeAnimations.degreeVec(0.0F, 0.0F, 0.0F), AnimationChannel.Interpolations.LINEAR)
             ))
             .build();
+
     public static final AnimationDefinition atack_left = AnimationDefinition.Builder.withLength(0.5F)
             .addAnimation("left_arm", new AnimationChannel(AnimationChannel.Targets.ROTATION,
                     new Keyframe(0.0F, KeyframeAnimations.degreeVec(0.0F, 0.0F, 0.0F), AnimationChannel.Interpolations.LINEAR),

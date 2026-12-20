@@ -6,7 +6,6 @@ import com.github.starcatcher21.ponycraft.models.ModModelLayers;
 import com.github.starcatcher21.ponycraft.models.PonyModel;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
@@ -26,14 +25,16 @@ public class ManeLayer extends RenderLayer<AvatarRenderState, PonyModel> {
     }
 
     @Override
-    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int lightCoords, AvatarRenderState state, float yRot, float xRot) {
+    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int lightCoords,
+                       AvatarRenderState state, float yRot, float xRot) {
         if (state.isInvisible) {
             return;
         }
-        int tint = ARGB.color(0xFF, Globals.DefaultPony().ManeColor);
-        int tint2 = ARGB.color(0xFF, Globals.DefaultPony().ManeColor2);
+
+        int tint     = ARGB.color(0xFF, Globals.DefaultPony().ManeColor);
+        int tint2    = ARGB.color(0xFF, Globals.DefaultPony().ManeColor2);
         int tintBack = ARGB.color(0xFF, Globals.DefaultPony().BackManeColor);
-        int variant = Globals.DefaultPony().ManeVariant;
+        int variant     = Globals.DefaultPony().ManeVariant;
         int backVariant = Globals.DefaultPony().BackManeVariant;
         String uuid = null;
 
@@ -42,35 +43,51 @@ public class ManeLayer extends RenderLayer<AvatarRenderState, PonyModel> {
         }
         if (uuid != null && SkinManager.CACHE.containsKey(uuid)) {
             PonySkin skin = SkinManager.CACHE.get(uuid);
-            tint = ARGB.color(0xFF, skin.ManeColor);
-            tint2 = ARGB.color(0xFF, skin.ManeColor2);
-            tintBack = ARGB.color(0xFF, skin.BackManeColor);
-            variant = skin.ManeVariant;
-            backVariant = skin.BackManeVariant;
+            if (skin != null) {
+                tint     = ARGB.color(0xFF, skin.ManeColor);
+                tint2    = ARGB.color(0xFF, skin.ManeColor2);
+                tintBack = ARGB.color(0xFF, skin.BackManeColor);
+                variant     = skin.ManeVariant;
+                backVariant = skin.BackManeVariant;
+            }
         }
 
-        RenderType renderType = this.maneModel.renderType(Identifier.fromNamespaceAndPath(PonyCraft.MOD_ID, "textures/entity/pony/mane/" + variant + ".png"));
-        RenderType backRenderType = this.maneModel.renderType(Identifier.fromNamespaceAndPath(PonyCraft.MOD_ID, "textures/entity/pony/mane_back/" + backVariant + ".png"));
+        // Clamp corrupt values (e.g. 0xFFFFFF written by an old/buggy payload or preset)
+        if (variant < 0 || variant >= Globals.MANE_VARIANT) variant = 0;
+        if (backVariant < 0 || backVariant >= Globals.BACK_MANE_VARIANT) backVariant = 0;
+
+        RenderType renderType = this.maneModel.renderType(
+                Identifier.fromNamespaceAndPath(PonyCraft.MOD_ID, "textures/entity/pony/mane/" + variant + ".png"));
+        RenderType backRenderType = this.maneModel.renderType(
+                Identifier.fromNamespaceAndPath(PonyCraft.MOD_ID, "textures/entity/pony/mane_back/" + backVariant + ".png"));
 
         ModelPart hatPart = this.maneModel.root().getChild("hat");
-        ModelPart targetVariantPart = hatPart.getChild("variant_" + variant);
 
-        ModelPart targetBackVariantPart = hatPart.getChild("back_variant_" + backVariant);
+        String variantKey = "variant_" + variant;
+        if (!hatPart.hasChild(variantKey)) {
+            PonyCraft.LOGGER.warn("[mane] missing part '{}' — falling back to variant_0 (skin corrupted?)", variantKey);
+            variantKey = "variant_0";
+        }
+        ModelPart targetVariantPart = hatPart.getChild(variantKey);
+
+        String backVariantKey = "back_variant_" + backVariant;
+        if (!hatPart.hasChild(backVariantKey)) {
+            PonyCraft.LOGGER.warn("[mane] missing part '{}' — falling back to back_variant_0 (skin corrupted?)", backVariantKey);
+            backVariantKey = "back_variant_0";
+        }
+        ModelPart targetBackVariantPart = hatPart.getChild(backVariantKey);
 
         if (!PonySkin.isManeHaveSecondColor(variant)) {
             submitBakedPart(poseStack, submitNodeCollector, targetVariantPart, renderType, lightCoords, tint);
         } else {
             submitBakedPart(poseStack, submitNodeCollector, targetVariantPart, renderType, lightCoords, tint);
 
-            // Render color_1 children
             for (int i = 0; i < 20; i++) {
                 String childName = "color_1_" + i;
                 if (targetVariantPart.hasChild(childName)) {
                     submitBakedPart(poseStack, submitNodeCollector, targetVariantPart.getChild(childName), renderType, lightCoords, tint);
                 }
             }
-
-            // Render color_2 children with skin.ManeColor2 (tint2)
             for (int i = 0; i < 20; i++) {
                 String childName = "color_2_" + i;
                 if (targetVariantPart.hasChild(childName)) {
@@ -85,7 +102,11 @@ public class ManeLayer extends RenderLayer<AvatarRenderState, PonyModel> {
                                  RenderType renderType, int lightCoords, int tint) {
         poseStack.pushPose();
         this.getParentModel().head.translateAndRotate(poseStack);
-        collector.submitModelPart(modelPart, poseStack, renderType, lightCoords, OverlayTexture.NO_OVERLAY, null, tint, null);
+        //? if >=26.3 {
+        collector.submitModelPart(modelPart, poseStack, renderType, lightCoords, OverlayTexture.NO_OVERLAY, null, tint);
+        //?} else {
+        /*collector.submitModelPart(modelPart, poseStack, renderType, lightCoords, OverlayTexture.NO_OVERLAY, null, tint, null);
+        *///?}
         poseStack.popPose();
     }
 }

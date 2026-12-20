@@ -49,9 +49,9 @@ public class EyesLayer extends RenderLayer<AvatarRenderState, PonyModel> {
             pupilvariant = skin.PupilVariant;
         }
         RenderType renderTypeRight = this.eyeRightModel.renderType(Identifier.fromNamespaceAndPath(PonyCraft.MOD_ID, "textures/entity/pony/eye/" + eyevariant + ".png"));
-        RenderType renderTypeLeft = this.eyeRightModel.renderType(Identifier.fromNamespaceAndPath(PonyCraft.MOD_ID, "textures/entity/pony/eye/" + eyevariant + ".png"));
-        RenderType pupilTypeRight = this.pupilRightModel.renderType(Identifier.fromNamespaceAndPath(PonyCraft.MOD_ID, "textures/entity/pony/pupil/"+ pupilvariant + ".png"));
-        RenderType pupilTypeLeft = this.pupilLeftModel.renderType(Identifier.fromNamespaceAndPath(PonyCraft.MOD_ID, "textures/entity/pony/pupil/"+ pupilvariant + ".png"));
+        RenderType renderTypeLeft = this.eyeLeftModel.renderType(Identifier.fromNamespaceAndPath(PonyCraft.MOD_ID, "textures/entity/pony/eye/" + eyevariant + ".png"));
+        RenderType pupilTypeRight = this.pupilRightModel.renderType(Identifier.fromNamespaceAndPath(PonyCraft.MOD_ID, "textures/entity/pony/pupil/" + pupilvariant + ".png"));
+        RenderType pupilTypeLeft = this.pupilLeftModel.renderType(Identifier.fromNamespaceAndPath(PonyCraft.MOD_ID, "textures/entity/pony/pupil/" + pupilvariant + ".png"));
         submitBakedPart(poseStack, submitNodeCollector, this.eyeRightModel.root(), renderTypeRight, lightCoords, tint);
         submitBakedPart(poseStack, submitNodeCollector, this.eyeLeftModel.root(), renderTypeLeft, lightCoords, tint);
         submitBakedPart(poseStack, submitNodeCollector, this.pupilLeftModel.root(), pupilTypeLeft, lightCoords, tintPupil);
@@ -62,7 +62,11 @@ public class EyesLayer extends RenderLayer<AvatarRenderState, PonyModel> {
                                  RenderType renderType, int lightCoords, int tint) {
         poseStack.pushPose();
         this.getParentModel().head.translateAndRotate(poseStack);
-        collector.submitModelPart(variantPart, poseStack, renderType, lightCoords, OverlayTexture.NO_OVERLAY, null, tint, null);
+        //? if >=26.3 {
+        collector.submitModelPart(variantPart, poseStack, renderType, lightCoords, OverlayTexture.NO_OVERLAY, null, tint);
+        //?} else {
+        /*collector.submitModelPart(variantPart, poseStack, renderType, lightCoords, OverlayTexture.NO_OVERLAY, null, tint, null);
+        *///?}
         poseStack.popPose();
     }
 }
